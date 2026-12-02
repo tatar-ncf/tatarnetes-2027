@@ -201,8 +201,14 @@ def _window(x, y, w, h, night=False, frost=True):
 _LOCAL = threading.local()
 
 
+def _summer():
+    return getattr(_LOCAL, "summer", False)
+
+
 def _snowfall(W, H, seed, n=80, color="#ffffff"):
     rnd = random.Random(seed)
+    if _summer():
+        return ""
     if getattr(_LOCAL, "thaw", False):
         return "".join(f'<path d="M{x:.0f},{y:.0f} q-9,16 0,22 q9,-6 0,-22Z" fill="#7fc8f0" opacity="0.7"/>'
                        for x, y in ((rnd.uniform(0, W), rnd.uniform(0, H * 0.9)) for _ in range(n // 3)))
@@ -214,7 +220,7 @@ def _house(x, gy, w, h, night, wall="#8a5a2b", plank="#6a4220", roof="#3e6f9e"):
     for k in range(int(h / 34)):
         o.append(line(f"M{x+4},{gy-h+20+k*34} L{x+w-4},{gy-h+20+k*34}", 4, plank))
     o.append(f'<path d="M{x-30},{gy-h+6} L{x+w/2},{gy-h-w*0.45} L{x+w+30},{gy-h+6}Z" {st(roof)}/>')
-    o.append(f'<path d="M{x-34},{gy-h+8} Q{x+w/2},{gy-h-w*0.55} {x+w+34},{gy-h+8} L{x+w+20},{gy-h-6} L{x+w/2},{gy-h-w*0.47} L{x-20},{gy-h-6}Z" fill="#ffffff"/>')
+    o.append(f'<path d="M{x-34},{gy-h+8} Q{x+w/2},{gy-h-w*0.55} {x+w+34},{gy-h+8} L{x+w+20},{gy-h-6} L{x+w/2},{gy-h-w*0.47} L{x-20},{gy-h-6}Z" fill="#ffffff"/>' if not _summer() else "")
     ww = w * 0.32
     win = "#ffd36b" if night else "#bfe3f7"
     for wx in (x + w * 0.12, x + w * 0.56):
@@ -237,7 +243,7 @@ def _gate(x, gy, w, h):
     o.append(f'<circle cx="{x+w/2}" cy="{gy-h*0.55}" r="{w*0.12}" {st(GOLD)}/>')
     o.append(tulip(x + w / 2, gy - h * 0.52, w / 160, RED, GOLD_D, 1.5))
     o.append(f'<path d="M{x+w*0.15},{gy-h*0.82} Q{x+w/2},{gy-h*1.02} {x+w*0.85},{gy-h*0.82}" fill="none" stroke="{GOLD}" stroke-width="10"/>')
-    o.append(f'<path d="M{x-24},{gy-h-2} L{x+w/2},{gy-h-w*0.22-10} L{x+w+24},{gy-h-2}" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>')
+    o.append(f'<path d="M{x-24},{gy-h-2} L{x+w/2},{gy-h-w*0.22-10} L{x+w+24},{gy-h-2}" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>' if not _summer() else "")
     return "".join(o)
 
 
@@ -247,7 +253,7 @@ def _pine(x, gy, h, snow=True):
         top = gy - h + k * h * 0.25
         wdt = h * (0.22 + k * 0.1)
         o.append(f'<path d="M{x},{top} L{x+wdt},{top+h*0.42} L{x-wdt},{top+h*0.42}Z" {st(GREEN_D, 6)}/>')
-        if snow:
+        if snow and not _summer():
             o.append(f'<path d="M{x},{top+4} L{x+wdt*0.5},{top+h*0.2} Q{x},{top+h*0.26} {x-wdt*0.5},{top+h*0.2}Z" fill="#ffffff"/>')
     return "".join(o)
 
@@ -305,6 +311,15 @@ def _kremlin(x, gy, s, lean=4):
 def setting(name, W, H, gy, seed=0):
     """Portrait formats keep the top third free of objects (clock and widgets).
     A "_thaw" suffix turns any outdoor setting into March: drops instead of snow, puddles and grass."""
+    if name.endswith("_summer"):
+        _LOCAL.summer = True
+        try:
+            base = setting(name[:-7], W, H, gy, seed)
+        finally:
+            _LOCAL.summer = False
+        for a, b in SUMMER_SWAP:
+            base = base.replace(a, b)
+        return base + _summer_overlay(W, H, gy, seed)
     if name.endswith("_thaw"):
         _LOCAL.thaw = True
         try:
@@ -430,6 +445,25 @@ def setting(name, W, H, gy, seed=0):
         o.append(_more_settings(name, W, H, gy, rnd, portrait))
     else:
         raise KeyError(name)
+    return "".join(o)
+
+
+SUMMER_SWAP = [('fill="#ffffff" stroke="#c7d9ea"', 'fill="#7cc35a" stroke="#4e9a3a"'), ('fill="#eef6fb"', 'fill="#b9e08a"'),
+               ('fill="#d7ecf8"', 'fill="#5fb0e0"'), ('fill="#cfe6f5"', 'fill="#5fb0e0"'),
+               ('fill="#eaf5fc" stroke="#9cc6e0"', 'fill="#7cc35a" stroke="#4e9a3a"')]
+
+
+def _summer_overlay(W, H, gy, seed):
+    rnd = random.Random(seed + 91)
+    o = []
+    if H <= W:
+        sx, sy, sr = W * 0.9, H * 0.13, H * 0.08
+        o.append(f'<circle cx="{sx}" cy="{sy}" r="{sr*1.6}" fill="#fff3b0" opacity="0.5"/><circle cx="{sx}" cy="{sy}" r="{sr}" {st("#ffd84a", 8)}/>')
+    for k in range(int(W / 90)):
+        x = rnd.uniform(0, W)
+        y = gy + rnd.uniform(-10, (H - gy) * 0.8)
+        col = rnd.choice(["#ffffff", "#ffd84a", "#e0662a", "#c0392b", "#b48ee0"])
+        o.append(line(f"M{x:.0f},{y:.0f} l0,-26", 4, "#2f7a3a") + f'<circle cx="{x:.0f}" cy="{y-30:.0f}" r="9" fill="{col}" stroke="{INK}" stroke-width="3"/>')
     return "".join(o)
 
 

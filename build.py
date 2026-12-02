@@ -121,7 +121,7 @@ def load_days(month="2027-01"):
         return list(csv.DictReader(f, delimiter="\t"))
 
 
-MONTH_DIRS = {"2027-01": "january", "2027-02": "february", "2027-03": "march"}
+MONTH_DIRS = {"2027-01": "january", "2027-02": "february", "2027-03": "march", "2027-04": "april", "2027-05": "may", "2027-06": "june"}
 
 
 def _render_day(day):
@@ -139,6 +139,8 @@ def _render_day(day):
 def month(key, only=None):
     """Render one month of wallpapers and its contact sheet out/preview-<month>.png."""
     folder = MONTH_DIRS[key]
+    if not os.path.exists(os.path.join(ROOT, "data", f"days-{key}.tsv")):
+        return
     days = load_days(key)
     if only:
         days = [d for d in days if int(d["date"][-2:]) in only]
@@ -174,6 +176,9 @@ def march(only=None):
     month("2027-03", only)
 
 
+MONTH_PARTS = {v: (lambda k: (lambda only=None: month(k, only)))(k) for k, v in MONTH_DIRS.items()}
+
+
 TATAR = set("әөүҗңһӘӨҮҖҢҺ")
 
 
@@ -207,12 +212,12 @@ def phrases():
         seen[tt] = len(rows)
         rows.append([tt, ru, where, notes.get(tt, "")])
 
-    days = load_days("2027-01") + load_days("2027-02") + load_days("2027-03")
+    days = [d for k in MONTH_DIRS if os.path.exists(os.path.join(ROOT, "data", f"days-{k}.tsv")) for d in load_days(k)]
     key2date = {d["scene"].split("|")[0]: d["date"] for d in days}
     for d in days:
         add(d["blessing_tt"], d["blessing_ru"], f"обои {d['date']}, пожелание")
         add(d["holiday_tt"], d["holiday_ru"], f"обои {d['date']}, праздник")
-    gsrc = "".join(open(os.path.join(ROOT, "src", f), encoding="utf-8").read() for f in ("gags.py", "gags_feb.py", "gags_mar.py"))
+    gsrc = "".join(open(os.path.join(ROOT, "src", f), encoding="utf-8").read() for f in sorted(os.listdir(os.path.join(ROOT, "src"))) if f.startswith("gags"))
     for m in re.finditer(r"^def g_(\w+)\(v\):(.*?)(?=^def |\Z)", gsrc, re.S | re.M):
         key, body = m.group(1), m.group(2)
         for b in re.finditer(r'bubble\([^"]*"([^"]+)"(.*?)\)\)', body):
@@ -349,13 +354,13 @@ def slack():
 
 
 def main(argv):
-    parts = argv[:1] or ["characters", "stickers", "emoji", "slack", "backgrounds", "january", "february", "march", "phrases"]
-    if parts[0] in ("january", "february", "march") and len(argv) > 1:
-        {"january": january, "february": february, "march": march}[parts[0]]({int(x) for x in argv[1:]})
+    parts = argv[:1] or ["characters", "stickers", "emoji", "slack", "backgrounds", *MONTH_PARTS, "phrases"]
+    if parts[0] in MONTH_PARTS and len(argv) > 1:
+        MONTH_PARTS[parts[0]]({int(x) for x in argv[1:]})
         return
     for p in parts:
-        {"characters": characters, "stickers": stickers, "emoji": emoji, "slack": slack, "backgrounds": backgrounds, "january": january, "february": february, "march": march,
-         "phrases": phrases}[p]()
+        {"characters": characters, "stickers": stickers, "emoji": emoji, "slack": slack, "backgrounds": backgrounds,
+         "phrases": phrases, **MONTH_PARTS}[p]()
 
 
 if __name__ == "__main__":
