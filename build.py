@@ -2,7 +2,7 @@
 """Rebuild out/ from src/ and data/.
 
     python3 build.py                 # everything
-    python3 build.py stickers        # one part: characters | stickers | january | phrases
+    python3 build.py stickers        # one part: characters | stickers | emoji | january | february | phrases
     python3 build.py january 1 2 31  # only these days
 
 Needs rsvg-convert, magick (ImageMagick 7) and cwebp on PATH, and the
@@ -34,6 +34,7 @@ import kit  # noqa: E402
 import stickers as S  # noqa: E402
 import wallpaper  # noqa: E402
 import diecut  # noqa: E402
+import emoji as E  # noqa: E402
 
 OUT = os.path.join(ROOT, "out")
 import fonts  # noqa: E402
@@ -241,13 +242,42 @@ def phrases():
     print(f"  phrases-review.md: {len(rows)} phrases")
 
 
+def emoji():
+    """Telegram custom emoji: 100x100 WebP each, plus out/preview-emoji.png on light and dark."""
+    d = os.path.join(OUT, "emoji")
+    tmp = os.path.join(OUT, ".tmp")
+    os.makedirs(tmp, exist_ok=True)
+    big = []
+    for i in range(len(E.EMOJI)):
+        name, svg = E.emoji_svg(i)
+        src = os.path.join(d, "svg", f"{name}.svg")
+        write(src, svg)
+        png = os.path.join(d, f"{name}.png")
+        run("rsvg-convert", "-w", "100", "-h", "100", src, "-o", png)
+        run("cwebp", "-quiet", "-lossless", "-exact", png, "-o", os.path.join(d, f"{name}.webp"))
+        b = os.path.join(tmp, f"emoji-{name}.png")
+        run("rsvg-convert", "-w", "240", "-h", "240", src, "-o", b)
+        big.append(b)
+    small = sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".png"))
+    parts = []
+    for bg, fg in (("#f4f1e6", "#2b1d14"), ("#17212b", "#ffffff")):
+        a = os.path.join(tmp, f"emoji-big-{bg[1:]}.png")
+        run("magick", "montage", "-font", FONT, "-pointsize", "16", "-fill", fg, "-label", "%t", *big,
+            "-tile", "10x", "-geometry", "240x240+10+10", "-background", bg, a)
+        c = os.path.join(tmp, f"emoji-small-{bg[1:]}.png")
+        run("magick", "montage", "-font", FONT, *small, "-tile", "17x", "-geometry", "100x100+6+6", "-background", bg, c)
+        parts += [a, c]
+    run("magick", *parts, "-background", "#888888", "-gravity", "center", "-append", "-depth", "8",
+        os.path.join(OUT, "preview-emoji.png"))
+
+
 def main(argv):
-    parts = argv[:1] or ["characters", "stickers", "january", "february", "phrases"]
+    parts = argv[:1] or ["characters", "stickers", "emoji", "january", "february", "phrases"]
     if parts[0] in ("january", "february") and len(argv) > 1:
         {"january": january, "february": february}[parts[0]]({int(x) for x in argv[1:]})
         return
     for p in parts:
-        {"characters": characters, "stickers": stickers, "january": january, "february": february,
+        {"characters": characters, "stickers": stickers, "emoji": emoji, "january": january, "february": february,
          "phrases": phrases}[p]()
 
 
