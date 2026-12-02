@@ -163,6 +163,9 @@ def _defs_wallpaper(bg="#e9f1df", fg="#cfe0bf"):
 
 
 DEFS = _defs_carpet() + _defs_wallpaper() + (
+    '<linearGradient id="dcwall_violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f4a"/><stop offset="1" stop-color="#46316f"/></linearGradient>'
+    '<linearGradient id="dcwall_green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a2c"/><stop offset="1" stop-color="#1f5d46"/></linearGradient>'
+    '<linearGradient id="dcwall_warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2418"/><stop offset="1" stop-color="#7a3d22"/></linearGradient>'
     '<filter id="steamblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>'
 
     '<linearGradient id="skyday" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc8ee"/><stop offset="1" stop-color="#e6f4fb"/></linearGradient>'
@@ -199,11 +202,11 @@ def _snowfall(W, H, seed, n=80, color="#ffffff"):
     return "".join(snowflake(rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(5, 14), color, rnd.uniform(0.4, 0.9)) for _ in range(n))
 
 
-def _house(x, gy, w, h, night):
-    o = [f'<rect x="{x}" y="{gy-h}" width="{w}" height="{h}" {st("#8a5a2b")}/>']
+def _house(x, gy, w, h, night, wall="#8a5a2b", plank="#6a4220", roof="#3e6f9e"):
+    o = [f'<rect x="{x}" y="{gy-h}" width="{w}" height="{h}" {st(wall)}/>']
     for k in range(int(h / 34)):
-        o.append(line(f"M{x+4},{gy-h+20+k*34} L{x+w-4},{gy-h+20+k*34}", 4, "#6a4220"))
-    o.append(f'<path d="M{x-30},{gy-h+6} L{x+w/2},{gy-h-w*0.45} L{x+w+30},{gy-h+6}Z" {st("#3e6f9e")}/>')
+        o.append(line(f"M{x+4},{gy-h+20+k*34} L{x+w-4},{gy-h+20+k*34}", 4, plank))
+    o.append(f'<path d="M{x-30},{gy-h+6} L{x+w/2},{gy-h-w*0.45} L{x+w+30},{gy-h+6}Z" {st(roof)}/>')
     o.append(f'<path d="M{x-34},{gy-h+8} Q{x+w/2},{gy-h-w*0.55} {x+w+34},{gy-h+8} L{x+w+20},{gy-h-6} L{x+w/2},{gy-h-w*0.47} L{x-20},{gy-h-6}Z" fill="#ffffff"/>')
     ww = w * 0.32
     win = "#ffd36b" if night else "#bfe3f7"
@@ -396,8 +399,9 @@ def setting(name, W, H, gy, seed=0):
         o.append(line(f"M0,{gy} L{W},{gy}", 10, INK))
         for _ in range(int(W * H / 1200000) + 3):
             o.append(f'<g filter="url(#steamblur)">' + puff(rnd.uniform(W * 0.3, W), rnd.uniform(H * (0.42 if portrait else 0.1), gy * 0.75), rnd.uniform(110, 220), "#ffffff", rnd.uniform(0.35, 0.55)) + "</g>")
-    elif name == "datacenter":
-        o.append(f'<rect width="{W}" height="{H}" fill="url(#dcwall)"/>')
+    elif name.startswith("datacenter"):
+        wall = DC_WALLS.get(name, "dcwall")
+        o.append(f'<rect width="{W}" height="{H}" fill="url(#{wall})"/>')
         rw = min(W, H) * 0.2
         rh = min(gy - H * 0.12, H * 0.5)
         xs = [W * 0.44 + k * (rw + 40) for k in range(int((W * 0.56) / (rw + 40)))]
@@ -407,8 +411,100 @@ def setting(name, W, H, gy, seed=0):
         o.append(line(f"M0,{gy} L{W},{gy}", 10, INK))
         for k in range(int(W / 300)):
             o.append(line(f"M{k*300+100},0 Q{k*300+180},{H*0.06} {k*300+260},0", 8, "#0c1a28"))
+    elif name in ("street", "kaban", "wedding", "sabantuy"):
+        o.append(_more_settings(name, W, H, gy, rnd, portrait))
     else:
         raise KeyError(name)
+    return "".join(o)
+
+
+DC_WALLS = {"datacenter_violet": "dcwall_violet", "datacenter_green": "dcwall_green", "datacenter_warm": "dcwall_warm"}
+HOUSE_COLOURS = [("#2f6fb5", "#22528a", "#9c2a2a"), ("#3a8f5a", "#2a6a42", "#7a3a2a"), ("#e3a81a", "#b8841a", "#2f6fb5"),
+                 ("#c0392b", "#8e2a20", "#24476b"), ("#8a5a2b", "#6a4220", "#3e6f9e")]
+
+
+def _lamp(x, gy, h):
+    return (line(f"M{x},{gy} L{x},{gy-h} q0,-30 40,-30", 10, INK)
+            + f'<path d="M{x+20},{gy-h-34} L{x+60},{gy-h-34} L{x+52},{gy-h-6} L{x+28},{gy-h-6}Z" {st("#ffd36b", 5)}/>')
+
+
+def _flags(x0, x1, y, sag, n, rnd):
+    o = [f'<path d="M{x0},{y} Q{(x0+x1)/2},{y+sag} {x1},{y}" fill="none" stroke="{INK}" stroke-width="5"/>']
+    for k in range(n):
+        t = (k + 0.5) / n
+        fx = x0 + (x1 - x0) * t
+        fy = y + sag * 2 * t * (1 - t) * 2 * 0.5 * 2
+        col = rnd.choice([RED, GREEN, GOLD, "#2f6fb5", MILK])
+        o.append(f'<path d="M{fx-22},{fy} L{fx+22},{fy} L{fx},{fy+50}Z" {st(col, 4)}/>')
+    return "".join(o)
+
+
+def _more_settings(name, W, H, gy, rnd, portrait):
+    o = []
+    top = H * 0.36 if portrait else 0
+    if name == "street":
+        o.append(f'<rect width="{W}" height="{H}" fill="url(#skyday)"/>')
+        o.append(_kremlin(W * 0.05, gy - H * 0.3, min(W, H) / 1100, 4))
+        hs = min(W, H) * 0.3
+        x = -40
+        k = 0
+        while x < W:
+            wall, plank, roof = HOUSE_COLOURS[k % len(HOUSE_COLOURS)]
+            o.append(_house(x, gy - H * 0.03, hs, hs * 0.9, False, wall, plank, roof))
+            x += hs + 70
+            k += 1
+        o.append(f'<rect x="0" y="{gy-H*0.03}" width="{W}" height="{H}" fill="#e8eef3"/>')
+        for k in range(int(W / 500) + 1):
+            o.append(_lamp(k * 500 + 200, gy - H * 0.03, H * 0.28))
+        o.append(f'<path d="M0,{gy-20} Q{W*0.5},{gy-50} {W},{gy-20} L{W},{H} L0,{H}Z" fill="#ffffff" stroke="#c7d9ea" stroke-width="6"/>')
+        o.append(_snowfall(W, gy, 7, int(W * H / 70000)))
+    elif name == "kaban":
+        o.append(f'<rect width="{W}" height="{H}" fill="url(#skyday)"/>')
+        shore = gy - H * 0.25
+        hs = min(W, H) * 0.16
+        for k in range(int(W / (hs + 60)) + 1):
+            wall, plank, roof = HOUSE_COLOURS[k % len(HOUSE_COLOURS)]
+            o.append(_house(k * (hs + 60) + 20, shore, hs, hs * 0.85, False, wall, plank, roof))
+        o.append(f'<rect x="0" y="{shore}" width="{W}" height="{H-shore}" fill="#d7ecf8"/>')
+        for k in range(14):
+            yy = shore + 20 + rnd.uniform(0, gy - shore)
+            xx = rnd.uniform(0, W)
+            o.append(f'<path d="M{xx:.0f},{yy:.0f} q{rnd.uniform(80,200):.0f},-30 {rnd.uniform(200,420):.0f},0" fill="none" stroke="#ffffff" stroke-width="6"/>')
+        for k in range(5):
+            xx, yy = rnd.uniform(W * 0.1, W * 0.9), rnd.uniform(shore + 40, gy - 40)
+            o.append(line(f"M{xx:.0f},{yy:.0f} l40,-20 M{xx+40:.0f},{yy-20:.0f} l20,26", 4, "#9cc6e0"))
+        o.append(f'<path d="M0,{gy} Q{W*0.5},{gy-30} {W},{gy} L{W},{H} L0,{H}Z" fill="#eaf5fc" stroke="#9cc6e0" stroke-width="6"/>')
+        o.append(_snowfall(W, gy, 9, int(W * H / 90000)))
+    elif name == "wedding":
+        o.append(f'<rect width="{W}" height="{H}" fill="#f3e3c8"/>')
+        o.append(f'<rect width="{W}" height="{H}" fill="url(#wallp)" opacity="0.5"/>')
+        cw = min(W, H) * 0.34
+        for k in range(int(W / (cw + 120)) + 1):
+            cx = k * (cw + 120) + 60
+            cy = top + H * 0.08
+            o.append(f'<rect x="{cx}" y="{cy}" width="{cw}" height="{cw*1.3}" fill="url(#carpet)" stroke="{GOLD_D}" stroke-width="12"/>')
+        for k in range(3):
+            o.append(_flags(0, W, top + H * (0.05 + k * 0.03), H * 0.08, int(W / 90), rnd))
+        ty = gy - H * 0.14
+        o.append(f'<rect x="0" y="{ty}" width="{W}" height="40" fill="#ffffff" stroke="{INK}" stroke-width="6"/>')
+        o.append(f'<path d="M0,{ty+40} L{W},{ty+40} L{W},{ty+120} Q{W*0.5},{ty+150} 0,{ty+120}Z" fill="#ffffff" stroke="{INK}" stroke-width="6"/>')
+        for k in range(int(W / 260)):
+            x = k * 260 + 130
+            o.append(f'<path d="M{x-50},{ty} L{x},{ty-80} L{x+50},{ty}Z" fill="#e8a83a" stroke="{INK}" stroke-width="5"/>')
+        o.append(f'<rect x="0" y="{gy}" width="{W}" height="{H-gy}" fill="url(#carpet)"/>')
+        o.append(line(f"M0,{gy} L{W},{gy}", 10, INK))
+    elif name == "sabantuy":
+        o.append(f'<rect width="{W}" height="{H}" fill="url(#skyday)"/>')
+        o.append(f'<path d="M0,{gy-H*0.15} Q{W*0.3},{gy-H*0.24} {W*0.6},{gy-H*0.14} T{W},{gy-H*0.16} L{W},{H} L0,{H}Z" fill="#eef6fb"/>')
+        for k in range(5):
+            x = W * (0.1 + k * 0.2)
+            col = [RED, GREEN, "#2f6fb5", GOLD, RED][k]
+            o.append(f'<path d="M{x-90},{gy-H*0.08} L{x},{gy-H*0.08-170} L{x+90},{gy-H*0.08}Z" {st(col)}/>'
+                     f'<path d="M{x-90},{gy-H*0.08} L{x+90},{gy-H*0.08} L{x+90},{gy-H*0.02} L{x-90},{gy-H*0.02}Z" {st(MILK)}/>'
+                     + line(f"M{x},{gy-H*0.08-170} l0,-40", 5) + f'<path d="M{x},{gy-H*0.08-210} l40,12 l-40,12Z" fill="{GOLD}"/>')
+        o.append(_flags(0, W, top + H * 0.12, H * 0.1, int(W / 80), rnd))
+        o.append(f'<path d="M0,{gy-30} Q{W*0.3},{gy-70} {W*0.6},{gy-30} T{W},{gy-40} L{W},{H} L0,{H}Z" fill="#ffffff" stroke="#c7d9ea" stroke-width="6"/>')
+        o.append(_snowfall(W, gy, 11, int(W * H / 70000)))
     return "".join(o)
 
 

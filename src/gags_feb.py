@@ -316,19 +316,22 @@ def g_samovar_cooling(v):
 
 def g_valentine(v):
     o = []
-    rnd = random.Random(14)
-    for k in range(26):
-        a = math.pi * 2 * k / 26
-        x = 860 + 16 * math.sin(a) ** 3 * 12
-        y = 300 - (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)) * 12
-        o.append(f'<g transform="translate({x:.0f},{y:.0f}) scale(0.16) translate(-200,-250)">{C.echpochmak("love")}</g>')
-    o.append(rack(980, 950, 260, 600, seed=14) + "".join(f'<circle cx="{1010+j*30}" cy="{400+i*52}" r="9" fill="#ff7eb6"/>' for i in range(10) for j in range(2)))
-    o.append(kalfak(1110, 356, 230, MILK, 8))
-    o.append(f'<ellipse cx="1060" cy="460" rx="30" ry="18" fill="#ff7eb6" opacity="0.8"/><ellipse cx="1180" cy="460" rx="30" ry="18" fill="#ff7eb6" opacity="0.8"/>')
-    o.append(A(C.shurale("love", "tickle"), 560, 950, 1.35) + garmun(560, 690, 1.6, -10))
-    for k in range(5):
-        o.append(f'<text x="{720 + k*50}" y="{360 - k*40}" font-family="{fonts.BODY}" font-weight="bold" font-size="60" fill="{RED}">♪</text>')
-    o.append(bubble(330, 170, "Син минем төенем!", (480, 400), 48, tr="Ты мой узел!"))
+    hx, hy, hs = 860, 300, 12
+    heart = []
+    for k in range(60):
+        a = math.pi * 2 * k / 60
+        heart.append((hx + 16 * math.sin(a) ** 3 * hs, hy - (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)) * hs))
+    o.append(f'<path d="M{" L".join(f"{x:.0f},{y:.0f}" for x, y in heart)}Z" fill="#ff7eb6" fill-opacity="0.55" stroke="{RED}" stroke-width="10"/>')
+    for k in range(0, 60, 3):
+        x, y = heart[k]
+        o.append(f'<g transform="translate({x:.0f},{y:.0f}) scale(0.15) translate(-200,-250)">{C.echpochmak("love")}</g>')
+    o.append(rack(1080, 950, 260, 600, seed=14) + "".join(f'<circle cx="{1110+j*30}" cy="{400+i*52}" r="9" fill="#ff7eb6"/>' for i in range(10) for j in range(2)))
+    o.append(kalfak(1210, 356, 230, MILK, 8))
+    o.append(f'<ellipse cx="1160" cy="460" rx="30" ry="18" fill="#ff7eb6" opacity="0.8"/><ellipse cx="1280" cy="460" rx="30" ry="18" fill="#ff7eb6" opacity="0.8"/>')
+    o.append(A(C.shurale("love", "tickle"), 520, 950, 1.35) + garmun(520, 690, 1.6, -10))
+    for k in range(4):
+        o.append(f'<text x="{640 + k*40}" y="{620 - k*50}" font-family="{fonts.BODY}" font-weight="bold" font-size="60" fill="{RED}">♪</text>')
+    o.append(bubble(250, 170, "Син минем төенем!", (420, 420), 46, tr="Ты мой узел!"))
     return "".join(o)
 
 
@@ -336,7 +339,7 @@ def g_leader_fight(v):
     o = []
     for k, (x, r, ex) in enumerate(((420, -20, ("angry", "shout", "angry")), (800, 8, ("joy", "angry", "shout")), (1180, 24, ("shout", "angry", "joy")))):
         o.append(A(C.echpochmak(ex), x, 950, 0.95, rot=r))
-        o.append(pillow(x + (120 if k != 2 else -130), 660 - k * 20, 1.2, r * 2))
+        o.append(pillow(x + (130 if k != 2 else -130), 770, 1.15, r * 2 + (20 if k != 2 else -20)))
     o.append(feathers(800, 300, 30, 5))
     for k in range(6):
         o.append(f'<g transform="translate({200 + k*240},{180 + (k%2)*60}) rotate({k*25-40})"><rect x="-40" y="-26" width="80" height="52" {st(MILK, 4)}/>'
@@ -438,8 +441,9 @@ def g_gate_guard(v):
     for k, x in enumerate((420, 1180)):
         o.append(A(C.kuzak(("angry", "angry", "angry"), "hold"), x, 950, 0.85) + C.rolling_pin(x - 20, 700, x + 90, 520))
     # Shüräle in a pea-pod costume: a big green pod with the horn sticking out
-    o.append(A(C.shurale("smug", "sneak"), 800, 900, 1.15))
-    o.append(f'<path d="M680,945 Q640,640 800,560 Q960,640 920,945Z" {st(GREEN)}/>' + "".join(f'<circle cx="800" cy="{660 + k*95}" r="42" {st(PEA, 6)}/>' for k in range(3)))
+    o.append(A(C.shurale("smug", "sneak"), 800, 950, 1.15))
+    o.append(f'<path d="M670,945 Q630,700 800,680 Q970,700 930,945Z" {st(GREEN)}/>' + "".join(f'<circle cx="800" cy="{760 + k*70}" r="34" {st(PEA, 6)}/>' for k in range(3))
+             + tiubeteika(800, 560, 150, GREEN_D, tilt=-10) + C.ichigi(740, 950, 1.0, RED, -1) + C.ichigi(860, 950, 1.0, RED, 1))
     o.append(bubble(250, 170, "Тукта! Кем бар?", (400, 440), 50, shout=True, tr="Стой! Кто идёт?"))
     return "".join(o)
 
