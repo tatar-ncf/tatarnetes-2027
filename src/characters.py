@@ -729,7 +729,7 @@ def chuvash(expr="grin", pose="wave", tongue=False):
     if tongue:
         o.append(f'<path d="M206,186 q4,22 18,14 q4,-10 -4,-16Z" fill="#f06b6b" stroke="{INK}" stroke-width="3"/>')
     if pose == "peek":
-        o.append(f'<path d="M120,230 Q200,206 280,230 L286,400 L114,400Z" {st(MILK)}/>')
+        o.append(f'<path d="M120,230 Q200,206 280,230 L290,470 L110,470Z" {st(MILK)}/>')
         for k in range(3):
             o.append(_chuvash_motif(200, 250 + k * 26, 0.85))
         o.append(f'<circle cx="300" cy="226" r="20" {st(SKIN)}/>')
@@ -844,3 +844,19 @@ ALL = {
     "kar_kyzy": lambda: kar_kyzy(),
     "kitten": lambda: kitten(),
 }
+
+
+def kazan(x, y, s=1.0, fire=True):
+    """Cast-iron kazan over a fire. (x, y) = bottom centre."""
+    o = []
+    if fire:
+        o.append(f'<path d="M{x-60*s},{y} Q{x-70*s},{y-50*s} {x-40*s},{y-70*s} Q{x-30*s},{y-40*s} {x-10*s},{y-80*s} Q{x+10*s},{y-50*s} {x+30*s},{y-76*s} Q{x+70*s},{y-40*s} {x+60*s},{y}Z" {st("#ff6a1a", 5*s)}/>')
+        o.append(f'<path d="M{x-30*s},{y} Q{x-30*s},{y-30*s} {x-10*s},{y-44*s} Q{x+10*s},{y-24*s} {x+24*s},{y-40*s} Q{x+36*s},{y-16*s} {x+30*s},{y}Z" fill="{GOLD_L}"/>')
+        o.append(line(f"M{x-70*s},{y-4*s} L{x+70*s},{y-14*s} M{x-66*s},{y-14*s} L{x+66*s},{y-2*s}", 12 * s, WOOD_D))
+    by = y - 60 * s
+    o.append(f'<path d="M{x-90*s},{by-70*s} Q{x-96*s},{by+10*s} {x},{by+14*s} Q{x+96*s},{by+10*s} {x+90*s},{by-70*s}Z" {st("#3a3f46", 7*s)}/>')
+    o.append(f'<ellipse cx="{x}" cy="{by-70*s}" rx="{92*s}" ry="{18*s}" {st("#2a2e33", 7*s)}/>')
+    o.append(f'<ellipse cx="{x}" cy="{by-68*s}" rx="{78*s}" ry="{12*s}" fill="#e8b45a"/>')
+    o.append(f'<path d="M{x-60*s},{by-40*s} Q{x-64*s},{by-10*s} {x-30*s},{by}" fill="none" stroke="#6b737d" stroke-width="{7*s}" stroke-linecap="round"/>')
+    o.append(line(f"M{x-96*s},{by-64*s} q{-18*s},{-4*s} {-16*s},{14*s} M{x+96*s},{by-64*s} q{18*s},{-4*s} {16*s},{14*s}", 7 * s, INK))
+    return "".join(o)
