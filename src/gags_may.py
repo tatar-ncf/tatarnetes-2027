@@ -17,6 +17,7 @@ from gags_apr import letter_tile, fork, scales
 
 DOUGH = "#f0c27a"
 DOUGH_D = "#c48a3a"
+from gags import feathers
 
 
 def _spots(x, y, w, h, seed=0, n=6):
@@ -112,11 +113,15 @@ def g_picnic_wrap(v):
 
 
 def g_kys_leash(v):
-    o = [A(C.kuzak(("joy", "joy", "joy"), "hold"), 640, 950, 1.0)]
-    o.append(kys(1060, 950, 0.7, "joy") + leash(700, 700, 1040, 830))
-    o.append(speed(1220, 880, 0, 80, 3, 20, INK, 5))
-    o.append(A(C.atach(), 1400, 950, 0.7))
-    o.append(bubble(330, 170, "Ул минем белән!", (560, 480), 52, tr="Он со мной!"))
+    o = [A(C.kuzak(("shock", "shout", "shock"), "up"), 760, 950, 1.1, rot=-24)]
+    pos = [(1120, 950, "joy"), (1320, 900, "shout"), (1480, 950, "wink"), (420, 950, "joy")]
+    for k, (x, y, e) in enumerate(pos):
+        o.append(kys(x, y, 0.7, e, rot=(-1) ** k * 10) + leash(760, 640, x - 20, y - 100))
+    o.append(line("M600,700 Q760,820 900,700 Q760,600 620,760", 6, RED))
+    o.append(A(C.abi("shock", "push"), 200, 950, 0.95, rot=-10) + line("M260,640 L420,850", 6, RED))
+    o.append(A(C.atach(crow=True), 1000, 950, 0.7, rot=-20) + feathers(1000, 640, 8, 3))
+    o.append(speed(1500, 800, 0, 100, 3, 26, INK, 6))
+    o.append(bubble(330, 170, "Ул минем белән!", (680, 520), 52, tr="Он со мной!"))
     return "".join(o)
 
 
@@ -134,23 +139,31 @@ def g_dough_mesh(v):
 
 
 def g_giant_pin(v):
-    o = [f'<ellipse cx="800" cy="930" rx="560" ry="40" fill="{DOUGH}" stroke="{INK}" stroke-width="8"/>']
-    o.append(f'<g transform="rotate(-80 820 930)"><rect x="780" y="900" width="40" height="300" rx="6" {st("#2b3440")}/></g>')
-    o.append(f'<rect x="300" y="760" width="1000" height="110" rx="55" {st(WOOD_L if False else "#e2b06e", 10)}/>'
-             + line("M240,815 L300,815 M1300,815 L1360,815", 30, WOOD_D))
-    o.append(A(C.abi("angry", "push"), 1460, 950, 1.0))
-    o.append(burst(820, 700, 60, "#ffffff", 10))
-    o.append(bubble(330, 170, "Юка булсын!", (420, 680), 56, tr="Пусть будет тонким!"))
+    o = [f'<ellipse cx="800" cy="930" rx="640" ry="40" fill="{DOUGH}" stroke="{INK}" stroke-width="8"/>']
+    o.append(f'<path d="M560,930 L1060,930 L1040,900 L580,900Z" fill="#3b4655" stroke="{INK}" stroke-width="6"/>')
+    o.append(f'<ellipse cx="800" cy="935" rx="190" ry="30" {st(GREEN, 7)}/>' + "".join(f'<circle cx="{720+k*80}" cy="935" r="20" fill="#8fd16a" stroke="{INK}" stroke-width="4"/>' for k in range(3))
+             + f'<g transform="translate(1000,900) rotate(-20)">{tiubeteika(0, 0, 120, GREEN_D)}</g>')
+    o.append(f'<rect x="240" y="740" width="1120" height="120" rx="60" {st("#e2b06e", 10)}/>' + line("M180,800 L240,800 M1360,800 L1420,800", 30, WOOD_D))
+    o.append(A(C.abi("angry", "push"), 1500, 950, 1.0))
+    o.append(A(C.zilant("joy", chest=False), 120, 950, 0.85, rot=-14))
+    for k in range(3):
+        o.append(A(C.echpochmak(("shock", "shout", "shock")), 440 + k * 200, 700, 0.6, rot=-20 + k * 20) + speed(440 + k * 200, 520, 90, 80, 3, 20, INK, 5))
+    o.append(burst(800, 700, 70, "#ffffff", 10))
+    o.append(bubble(330, 170, "Юка булсын!", (420, 520), 56, tr="Пусть будет тонким!"))
     return "".join(o)
 
 
 def g_kys_init(v):
     o = [f'<rect x="760" y="300" width="340" height="650" {st("#7a4a22", 10)}/>',
          f'<g transform="skewY(-8)"><rect x="1100" y="440" width="70" height="650" {st("#5a3214", 8)}/></g>']
-    o.append(kys(1180, 950, 0.6, "joy") + line("M1230,850 L1250,720", 12, DOUGH))
-    o.append(A(C.echpochmak(("joy", "happy", "joy")), 920, 950, 1.4))
-    o.append(A(C.kuzak(("smug", "joy", "smug"), "point"), 300, 950, 0.95))
-    o.append(bubble(1300, 170, "Мин беренче!", (1180, 760), 56, tr="Я первый!"))
+    o.append(kys(1200, 950, 0.7, "shout") + line("M1250,830 L1270,700", 12, DOUGH))
+    o.append(A(C.echpochmak(("shock", "shout", "shock")), 920, 950, 1.7))
+    o.append(A(C.abi("angry", "push"), 900, 520, 0.7, rot=-10))
+    o.append(A(C.kuzak(("angry", "shout", "angry"), "hug"), 560, 950, 1.0, rot=20) + speed(420, 700, 180, 100, 3, 26, INK, 6))
+    for k in range(3):
+        o.append(A(C.echpochmak(("worried", "worried", "worried")), 120 + k * 130, 950, 0.6))
+    o.append(burst(800, 640, 60, "#ffffff", 10))
+    o.append(bubble(1320, 170, "Мин беренче!", (1200, 740), 56, tr="Я первый!"))
     return "".join(o)
 
 
@@ -216,22 +229,27 @@ def g_beehive_rack(v):
 
 
 def g_log_sidecar(v):
-    o = []
+    o = [f'<path d="M180,700 Q600,620 900,760 T1500,700 L1500,760 Q1200,820 900,820 T180,760Z" fill="{MILK}" stroke="{INK}" stroke-width="6"/>']
+    for k in range(12):
+        o.append(line(f"M{240+k*100},{720+(k%3)*12} l60,0", 4, "#9aa5b1"))
     for k in range(3):
         x = 300 + k * 420
-        o.append(A(C.echpochmak(("joy", "smug", "joy")), x, 950, 0.75))
-        o.append(kys(x + 200, 950, 0.45, "smug") + scroll(x + 200, 800, 0.9, "log"))
-        o.append(leash(x + 60, 820, x + 160, 900))
-    o.append(bubble(800, 170, "Язып бар!", (600, 640), 64, tr="Записывай!"))
+        o.append(A(C.echpochmak(("shock", "shout", "shock") if k == 1 else ("joy", "smug", "joy")), x, 950, 0.9, rot=(0, 30, 0)[k]))
+        o.append(kys(x + 200, 950, 0.55, "smug") + leash(x + 60, 800, x + 160, 880))
+    o.append(A(C.kuzak(("shock", "shout", "shock"), "up"), 1420, 950, 0.9, rot=-30) + burst(1360, 760, 60, "#ffffff", 10))
+    o.append(bubble(330, 170, "Язып бар!", (300, 620), 64, tr="Записывай!"))
     return "".join(o)
 
 
 def g_finger_wraps(v):
-    o = [A(C.shurale("joy", "tickle"), 800, 950, 1.6)]
+    o = [A(C.shurale("shock", "tickle"), 800, 950, 1.6)]
     for (x, y) in ((560, 560), (600, 610), (520, 620), (1060, 540), (1100, 600), (1020, 600)):
         o.append(kys(x, y, 0.18, "joy", legs=False))
-    o.append(birch(200, 950, 800) + birch(1400, 950, 820))
-    o.append(bubble(330, 170, "Бармакларым җылы!", (620, 450), 48, tr="Пальцам тепло!"))
+    o.append(A(C.echpochmak(("joy", "shout", "joy")), 420, 950, 0.8, rot=-10) + A(C.kitten("joy"), 1200, 950, 0.6))
+    o.append(line("M470,700 L540,620", 6) + line("M1200,780 L1080,640", 6))
+    o.append(A(C.abi("angry", "pin"), 1430, 950, 1.0) + A(C.kuzak(("joy", "joy", "joy"), "point"), 180, 950, 0.85))
+    o.append(birch(60, 950, 800))
+    o.append(bubble(330, 170, "Бармакларым җылы!", (680, 460), 48, tr="Пальцам тепло!"))
     return "".join(o)
 
 
@@ -253,10 +271,15 @@ def g_kys_sunbed(v):
 
 
 def g_tin_phone(v):
-    o = [A(C.kuzak(("joy", "shout", "joy"), "hold"), 300, 950, 0.95) + tin_can(330, 660, 1.1)]
-    o.append(line("M380,660 Q800,720 1220,640", 5))
-    o.append(A(C.abi("worried", "hips"), 1300, 950, 0.95) + tin_can(1230, 620, 1.1))
-    o.append(bubble(800, 170, "Ишетәсеңме?", (600, 560), 60, tr="Слышишь?"))
+    o = [A(C.kuzak(("joy", "shout", "joy"), "hold"), 240, 950, 1.0) + tin_can(270, 660, 1.2)]
+    o.append(line("M330,660 Q560,560 780,620 Q960,700 1240,620", 6))
+    o.append(A(C.zilant("dizzy", chest=False), 780, 950, 0.95))
+    o.append(A(C.atach(), 1000, 690, 0.45) + A(C.kitten("joy"), 560, 760, 0.5, rot=-20))
+    o.append(A(C.abi("shock", "hips"), 1330, 950, 1.0) + tin_can(1250, 620, 1.2))
+    o.append(A(C.echpochmak(("worried", "worried", "worried")), 1500, 950, 0.6))
+    for k in range(3):
+        o.append(label(600 + k * 200, 420 - k * 30, "...", 50, MILK))
+    o.append(bubble(800, 170, "Ишетәсеңме?", (400, 560), 60, tr="Слышишь?"))
     return "".join(o)
 
 
@@ -342,22 +365,25 @@ def g_last_bell(v):
 
 
 def g_dough_quota(v):
-    o = [scales(800, 950, 6)]
-    o.append(f'<ellipse cx="550" cy="745" rx="40" ry="24" fill="#fff6e0" stroke="{INK}" stroke-width="5"/>'
-             + f'<ellipse cx="1050" cy="690" rx="70" ry="34" fill="#fff6e0" stroke="{INK}" stroke-width="5"/>')
-    for k in range(4):
-        o.append(kys(220 + k * 120, 950, 0.4, "happy"))
-    o.append(A(C.abi("smug", "hips"), 1300, 950, 0.95))
-    o.append(A(C.kuzak(("cry", "worried", "cry"), "hold"), 1500, 950, 0.6) + C.piala(1500, 810, 1.0, tea=False))
-    o.append(bubble(330, 170, "Һәркемгә бер кисәк!", (560, 520), 46, tr="Каждому по куску!"))
+    o = [scales(800, 950, 10)]
+    o.append(f'<ellipse cx="550" cy="760" rx="40" ry="24" fill="#fff6e0" stroke="{INK}" stroke-width="5"/>'
+             + f'<ellipse cx="1050" cy="680" rx="80" ry="40" fill="#fff6e0" stroke="{INK}" stroke-width="5"/>')
+    for k in range(5):
+        o.append(kys(160 + k * 110, 950, 0.5, ("happy", "worried", "shout", "happy", "joy")[k]))
+    o.append(A(C.kuzak(("wink", "smug", "wink"), "hug"), 1050, 660, 0.45))
+    o.append(A(C.abi("angry", "pin"), 1350, 950, 1.0) + burst(1150, 560, 60, "#ffffff", 10))
+    o.append(A(C.zilant("joy", chest=False), 1520, 950, 0.6))
+    o.append(bubble(330, 170, "Һәркемгә бер кисәк!", (560, 560), 46, tr="Каждому по куску!"))
     return "".join(o)
 
 
 def g_liveness_poke(v):
-    o = [kys(900, 950, 1.0, "sleepy", legs=False, rot=-6) + zzz(1000, 650, 1.0)]
-    o.append(A(C.kuzak(("worried", "smug", "worried"), "point"), 420, 950, 1.0) + fork(640, 760, 1.2, 70))
-    o.append(birch(1400, 950, 800))
-    o.append(bubble(330, 170, "Тереме?", (420, 480), 64, tr="Живой?"))
+    o = [kys(900, 700, 1.0, "shock", legs=True, rot=-14) + speed(900, 480, 90, 100, 3, 26, INK, 6)]
+    o.append(A(C.kuzak(("shock", "smug", "shock"), "point"), 420, 950, 1.0) + fork(640, 760, 1.2, 70))
+    o.append(A(C.zilant("shock", chest=False, fire=True), 1300, 950, 1.0, flip=True) + burst(780, 760, 60, "#ffd36b", 10))
+    o.append(A(C.echpochmak(("dizzy", "shout", "dizzy")), 1120, 950, 0.7, rot=40) + A(C.atach(crow=True), 160, 950, 0.7))
+    o.append(birch(1500, 950, 800))
+    o.append(bubble(330, 170, "Тереме?", (420, 520), 64, tr="Живой?"))
     return "".join(o)
 
 

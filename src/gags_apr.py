@@ -17,6 +17,7 @@ from kit import (GREEN, GREEN_D, GOLD, GOLD_D, GOLD_L, RED, MILK, INK, WOOD, WOO
                  st, line, tulip, steam, tiubeteika, sparkles)
 
 comb = C.key_comb
+from gags import feathers, magnifier
 
 
 def su(expr="smug", combing=True):
@@ -179,15 +180,18 @@ def g_cable_comb(v):
 
 
 def g_bridge_gate(v):
-    o = [water(820), f'<rect x="100" y="760" width="1400" height="50" {st(WOOD)}/>']
+    o = [water(820), f'<rect x="60" y="760" width="1480" height="50" {st(WOOD)}/>']
     for k in range(8):
-        o.append(line(f"M{140+k*190},810 L{140+k*190},1000", 14, WOOD_D))
-    o.append(f'<rect x="760" y="520" width="60" height="240" {st(SILVER)}/>' + line("M820,600 L940,600 M820,640 L940,640", 14))
-    o.append(comb(790, 500, 1.2, 0))
-    o.append(A(C.zilant("worried", chest=False), 920, 760, 0.85))
-    o.append(A(C.kuzak(("smug", "joy", "smug"), "wave"), 520, 760, 0.85) + comb(600, 440, 1.0, -30))
-    o.append(A(su("smug", False), 1360, 960, 1.0))
-    o.append(bubble(1250, 160, "Тараксыз — юк!", (1300, 500), 52, tr="Без гребня — нельзя!"))
+        o.append(line(f"M{100+k*200},810 L{100+k*200},1000", 14, WOOD_D))
+    o.append(f'<rect x="760" y="500" width="60" height="260" {st(SILVER)}/>' + line("M820,580 L960,560 M820,630 L960,640", 14))
+    o.append(comb(790, 480, 1.3, 0))
+    o.append(A(C.zilant("cry", chest=False), 900, 760, 1.05) + speed(1000, 600, 0, 80, 3, 22, INK, 6))
+    for k in range(4):
+        o.append(A(C.echpochmak(("angry", "shout", "angry")), 1120 + k * 120, 760, 0.7, rot=-10 - k * 4))
+    o.append(A(C.echpochmak(("shock", "shock", "shock")), 1480, 960, 0.6, rot=120) + drops(1480, 820, 4, 1.4, "#ffffff"))
+    o.append(A(C.kuzak(("joy", "shout", "joy"), "up"), 560, 500, 0.8, rot=-30) + comb(470, 300, 1.1, -30) + speed(700, 560, 30, 120, 3, 26, INK, 6))
+    o.append(A(su("smug", False), 260, 960, 1.15))
+    o.append(bubble(300, 170, "Тараксыз — юк!", (300, 520), 50, tr="Без гребня — нельзя!"))
     return "".join(o)
 
 
@@ -202,14 +206,20 @@ def g_chuvash_comb(v):
 
 
 def g_mud_stuck(v):
-    o = [f'<ellipse cx="760" cy="920" rx="560" ry="70" fill="#6a4a2a" stroke="{INK}" stroke-width="8"/>']
-    o.append(A(C.kuzak(("worried", "shout", "worried"), "up"), 760, 1060, 1.0))
-    o.append(f'<g transform="rotate(-8 760 520)"><rect x="660" y="420" width="200" height="260" rx="10" {st("#2b3440")}/></g>')
-    o.append(f'<path d="M200,940 Q760,880 1320,940 L1320,1000 L200,1000Z" fill="#6a4a2a"/>')
-    o.append(A(C.zilant("angry", chest=False), 1300, 950, 0.9) + line("M1200,640 Q1000,560 820,540", 10, GREEN_D))
-    for k in range(7):
-        o.append(f'<circle cx="{300+k*150}" cy="{880+(k%2)*20}" r="{10+k%3*6}" fill="#8a6a46" stroke="{INK}" stroke-width="3"/>')
-    o.append(bubble(330, 170, "Батам!", (560, 480), 70, shout=True, tr="Тону!"))
+    o = [f'<ellipse cx="800" cy="930" rx="700" ry="80" fill="#6a4a2a" stroke="{INK}" stroke-width="8"/>']
+    o.append(f'<g transform="rotate(-8 470 600)"><rect x="380" y="480" width="200" height="280" rx="10" {st("#2b3440")}/></g>')
+    o.append(A(C.kuzak(("worried", "shout", "worried"), "up"), 480, 1080, 1.0))
+    o.append(line("M560,720 Q700,700 820,700", 12, GREEN_D))
+    o.append(A(C.zilant("angry", chest=False), 900, 990, 1.0, rot=14))
+    o.append(line("M1000,800 Q1080,780 1150,760", 22, "#2f8f5a"))
+    o.append(A(C.abi("angry", "push"), 1240, 990, 1.0, rot=16, flip=True))
+    o.append(A(C.echpochmak(("shock", "shout", "shock")), 1480, 980, 0.7, rot=20) + line("M1340,760 L1420,740", 10, MILK))
+    o.append(f'<path d="M0,960 Q800,900 1600,960 L1600,1000 L0,1000Z" fill="#6a4a2a"/>')
+    rnd = random.Random(9)
+    for k in range(16):
+        o.append(f'<circle cx="{rnd.uniform(200, 1500):.0f}" cy="{rnd.uniform(560, 880):.0f}" r="{rnd.uniform(8, 20):.0f}" fill="#8a6a46" stroke="{INK}" stroke-width="3"/>')
+    o.append(A(C.kitten("shock"), 120, 960, 0.6))
+    o.append(bubble(330, 170, "Батам!", (470, 560), 70, shout=True, tr="Тону!"))
     return "".join(o)
 
 
@@ -247,11 +257,14 @@ def g_echpochmak_rocket(v):
 
 
 def g_well_secret(v):
-    o = [well(700, 950)]
-    o.append(A(su("smug", False), 700, 820, 0.8))
-    o.append(bucket(900, 560, 130) + padlock(900, 470, 0.9) + line("M700,400 L900,430", 5))
-    o.append(A(C.kuzak(("angry", "shout", "angry"), "hold"), 1180, 950, 0.95) + line("M1140,690 L930,520", 6))
-    o.append(bubble(330, 170, "Тимә!", (600, 560), 70, tr="Не трогай!"))
+    o = [well(380, 950)]
+    o.append(A(su("smug", False), 380, 820, 0.8))
+    o.append(line("M440,640 Q800,560 1500,600", 10, "#c9a46a") + padlock(560, 600, 0.8) + label(720, 560, "secret", 36, GOLD_L, family=fonts.MONO))
+    for k, (x, ch, rot) in enumerate(((820, C.kuzak(("angry", "shout", "angry"), "hold"), 16), (1060, C.zilant("angry", chest=False), 18),
+                                      (1280, C.abi("angry", "push"), 20), (1480, C.echpochmak(("shock", "shout", "shock")), 24))):
+        o.append(A(ch, x, 950, 0.95 if k < 3 else 0.7, rot=rot))
+    o.append(speed(300, 400, 270, 120, 3, 30, INK, 6) + drops(560, 760, 4, 1.4, WATER))
+    o.append(bubble(330, 170, "Тимә!", (380, 520), 70, tr="Не трогай!"))
     return "".join(o)
 
 
@@ -266,25 +279,28 @@ def g_mirror_lake(v):
 
 
 def g_comb_lb(v):
-    o = [A(C.samovar("joy", pour=True), 440, 950, 1.3)]
-    o.append(line("M600,470 Q700,460 760,500", 18, "#c48a52"))
-    o.append(comb(800, 520, 2.2, 0))
+    o = [A(C.samovar("joy", pour=True), 360, 950, 1.4)]
+    o.append(line("M530,450 Q660,440 740,480", 18, "#c48a52") + comb(780, 500, 2.4, 0))
     for k in range(5):
-        x = 690 + k * 50
-        o.append(line(f"M{x},{590} Q{x+(k-2)*80},{760} {620+k*170},{850}", 10, "#c48a52"))
-        o.append(C.piala(620 + k * 170, 950, 1.5))
-    o.append(A(C.abi("joy", "hips"), 1450, 950, 0.9))
-    o.append(bubble(1200, 170, "Тигез бүл!", (1300, 470), 60, tr="Дели поровну!"))
+        x = 660 + k * 50
+        o.append(line(f"M{x},{570} Q{x+(k-2)*90},{730} {560+k*200},{800}", 10, "#c48a52"))
+        o.append(A(C.echpochmak(("joy", "tea", "joy") if k != 2 else ("shock", "shout", "shock")), 560 + k * 200, 950, 0.55) + C.piala(560 + k * 200, 820, 1.3))
+    o.append(A(C.kuzak(("joy", "shout", "joy"), "up"), 900, 700, 0.6, rot=20) + speed(980, 500, 0, 80, 3, 22, INK, 6))
+    o.append(A(C.abi("angry", "pin"), 1480, 950, 0.85))
+    o.append(bubble(1250, 170, "Тигез бүл!", (1440, 560), 60, tr="Дели поровну!"))
     return "".join(o)
 
 
 def g_gold_audit(v):
-    o = [scales(800, 950, -10)]
-    o.append(comb(560, 680, 1.6, 0) + C.chakchak(1040, 690, 1.6))
-    o.append(A(C.abi("smug", "hips"), 300, 950, 1.0))
-    o.append(A(C.kuzak(("smug", "smug", "smug"), "hold"), 1360, 950, 0.95)
-             + f'<rect x="1300" y="660" width="120" height="150" rx="6" {st(MILK)}/>' + line("M1320,700 l80,0 M1320,730 l80,0 M1320,760 l40,0", 5))
-    o.append(bubble(330, 170, "Алтынмы бу?", (330, 480), 56, tr="Это золото?"))
+    o = [scales(800, 950, -16)]
+    o.append(comb(560, 700, 1.6, 0) + A(C.kuzak(("smug", "wink", "smug"), "hug"), 560, 690, 0.55))
+    o.append(C.chakchak(1050, 650, 1.6))
+    for k in range(8):
+        o.append(f'<circle cx="{1050 + (k % 4) * 50 - 60}" cy="{560 - (k // 4) * 60 - k * 8}" r="12" fill="#e8b04a" stroke="{INK}" stroke-width="3"/>')
+    o.append(A(C.abi("angry", "pin"), 280, 950, 1.1) + burst(450, 560, 60, "#ffffff", 10))
+    o.append(A(C.zilant("smug", chest=False), 1380, 950, 1.0) + magnifier(1260, 620, 1.6, -20))
+    o.append(A(C.kitten("joy"), 1100, 950, 0.55))
+    o.append(bubble(330, 170, "Алтынмы бу?", (330, 520), 56, tr="Это золото?"))
     return "".join(o)
 
 
@@ -316,12 +332,13 @@ def g_finger_braid(v):
 
 
 def g_comb_password(v):
-    o = [f'<rect x="1000" y="300" width="300" height="650" {st("#7a4a22", 10)}/>']
-    o.append(A(su("smug", False), 1150, 960, 1.2))
-    o.append(A(C.kuzak(("worried", "smug", "worried"), "hold"), 640, 950, 1.0) + comb(700, 690, 1.2, 0))
-    o.append(f'<path d="M760,520 Q860,480 940,520" fill="none" stroke="{INK}" stroke-width="5" stroke-dasharray="10 8"/>')
-    o.append(label(860, 450, "чәкчәк", 40, MILK))
-    o.append(bubble(1300, 160, "Серсүз?", (1200, 420), 64, tr="Пароль?"))
+    o = [f'<rect x="1100" y="300" width="300" height="650" {st("#7a4a22", 10)}/>']
+    o.append(A(su("smug", False), 1250, 960, 1.2))
+    o.append(A(C.shurale("cry", "sneak"), 960, 950, 1.0, rot=-10) + line("M1180,520 Q1080,440 980,480", 20, WATER) + drops(960, 520, 5, 1.6, WATER))
+    o.append(A(C.kuzak(("worried", "smug", "worried"), "hold"), 700, 950, 0.95) + comb(760, 700, 1.1, 0))
+    o.append(A(C.zilant("worried", chest=False), 460, 950, 0.85) + A(C.echpochmak(("worried", "worried", "worried")), 220, 950, 0.75))
+    o.append(label(760, 470, "чәкчәк", 40, MILK))
+    o.append(bubble(1350, 160, "Серсүз?", (1250, 420), 64, tr="Пароль?"))
     return "".join(o)
 
 
@@ -336,14 +353,16 @@ def g_three_phones(v):
 
 
 def g_muddy_ichigi(v):
-    o = [f'<rect x="1100" y="320" width="320" height="630" {st("#7a4a22", 10)}/>']
-    for k in range(9):
-        x = 180 + k * 95
-        o.append(C.ichigi(x, 950, 2.6, RED, 1) + f'<path d="M{x-50},{940} q20,-40 80,-14 q14,24 -14,30Z" fill="#6a4a2a"/>')
-    o.append(A(C.abi("angry", "hips"), 1260, 950, 1.1))
-    o.append(line("M1180,700 Q1060,640 980,720", 14, GREEN) + drops(940, 760, 4, 1.4, WATER))
-    o.append(C.ichigi(1020, 950, 2.6, RED, 1))
-    o.append(bubble(330, 170, "Аягыңны сөрт!", (500, 760), 54, tr="Вытирай ноги!"))
+    o = [f'<rect x="1150" y="320" width="320" height="630" {st("#7a4a22", 10)}/>']
+    for k in range(7):
+        x = 120 + k * 120
+        o.append(C.ichigi(x, 950 - (k % 2) * 20, 2.2, RED, 1) + f'<path d="M{x-50},{940} q20,-40 80,-14 q14,24 -14,30Z" fill="#6a4a2a"/>')
+    o.append(A(C.abi("angry", "hips"), 1300, 950, 1.1))
+    o.append(line("M1220,700 Q1060,600 960,700", 14, GREEN) + drops(920, 740, 5, 1.6, WATER))
+    o.append(A(C.kuzak(("shock", "shout", "shock"), "up"), 900, 950, 0.95, rot=-40) + speed(1040, 860, 0, 100, 3, 24, INK, 6))
+    o.append(A(C.zilant("shock", chest=False), 640, 950, 0.85, rot=20) + burst(760, 820, 60, "#ffffff", 10))
+    o.append(A(C.kitten("joy"), 420, 950, 0.55) + "".join(f'<ellipse cx="{300+k*60}" cy="{960}" rx="14" ry="8" fill="#6a4a2a"/>' for k in range(5)))
+    o.append(bubble(330, 170, "Аягыңны сөрт!", (500, 620), 54, tr="Вытирай ноги!"))
     return "".join(o)
 
 
@@ -401,13 +420,14 @@ def g_native_language(v):
 def g_letter_nodes(v):
     o = []
     for k, ch in enumerate("ӘӨҮҖҢҺ"):
-        x = 560 + (k % 3) * 170
-        y = 860 - (k // 3) * 170
-        rot = 0 if k != 5 else 28
-        o.append(letter_tile(x + (60 if k == 5 else 0), y - (20 if k == 5 else 0), ch, rot))
-    o.append(A(C.kuzak(("joy", "joy", "joy"), "hold"), 300, 950, 0.95))
-    o.append(A(C.zilant("shock", chest=False), 1200, 950, 0.9) + speed(1080, 650, 200, 100, 3, 26, INK, 6))
-    o.append(bubble(330, 170, "Ә, Ө, Ү!", (330, 470), 64, tr="Ә, Ө, Ү!"))
+        x = 560 + k * 130
+        y = 870 - (k % 2) * 20
+        o.append(letter_tile(x + k * 10, y - k * 40, ch, k * 14, 1.1))
+    o.append(A(C.zilant("shock", chest=False), 340, 950, 1.0) + speed(420, 650, 0, 100, 3, 26, INK, 6))
+    o.append(A(C.kuzak(("shock", "shout", "shock"), "up"), 1340, 950, 1.0) + letter_tile(1340, 450, "Ә", -20, 0.9))
+    o.append(A(C.echpochmak(("worried", "shout", "worried")), 1100, 950, 0.7, rot=30) + burst(1000, 560, 60, "#ffffff", 10))
+    o.append(A(C.abi("worried", "hips"), 130, 950, 0.8))
+    o.append(bubble(330, 170, "Ә, Ө, Ү!", (420, 520), 64, tr="Ә, Ө, Ү!"))
     return "".join(o)
 
 
@@ -427,14 +447,18 @@ def g_first_rain(v):
 def g_potato_beds(v):
     o = []
     for k in range(3):
-        x = 380 + k * 330
+        x = 300 + k * 330
         o.append(f'<rect x="{x}" y="860" width="290" height="90" rx="6" {st("#3b4655")}/>'
                  + f'<rect x="{x+10}" y="850" width="270" height="20" fill="#6a4a2a"/>'
-                 + "".join(f'<circle cx="{x+30+j*24}" cy="905" r="5" fill="#4cff8a"/>' for j in range(4))
-                 + "".join(line(f"M{x+50+j*70},850 q-10,-40 6,-60 M{x+50+j*70},850 q16,-30 2,-56", 5, "#3fa34d") for j in range(4)))
-    o.append(A(C.abi("joy", "hips"), 220, 950, 1.0))
-    o.append(A(C.kuzak(("worried", "joy", "worried"), "hold"), 1420, 950, 0.95) + bucket(1420, 790, 120))
-    o.append(bubble(330, 170, "Бәрәңге утыртабыз!", (260, 480), 48, tr="Сажаем картошку!"))
+                 + "".join(f'<circle cx="{x+30+j*24}" cy="905" r="5" fill="#4cff8a"/>' for j in range(4)))
+    o.append(A(C.zilant("joy", chest=False), 760, 860, 0.95))
+    rnd = random.Random(29)
+    for k in range(10):
+        o.append(f'<ellipse cx="{rnd.uniform(700, 1300):.0f}" cy="{rnd.uniform(300, 620):.0f}" rx="26" ry="20" fill="#c8a06a" stroke="{INK}" stroke-width="4"/>')
+    o.append(A(C.echpochmak(("shock", "shout", "shock")), 1180, 950, 0.75, rot=24) + burst(1180, 640, 60, "#ffffff", 10))
+    o.append(A(C.abi("angry", "pin"), 160, 950, 1.0))
+    o.append(A(C.kuzak(("worried", "joy", "worried"), "hold"), 1440, 950, 0.95) + bucket(1440, 790, 120))
+    o.append(bubble(330, 170, "Бәрәңге утыртабыз!", (420, 520), 48, tr="Сажаем картошку!"))
     return "".join(o)
 
 
