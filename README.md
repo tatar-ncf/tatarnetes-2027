@@ -2,7 +2,7 @@
 
 A vector art pack for the New Year. It contains a tear-off calendar wallpaper for every day of 2027 and Telegram stickers that can also be printed and cut on a plotter. Everything is drawn as hand-written SVG by a Python generator, so one character library feeds every format. The concept (in Russian) is in `CONCEPT.md`.
 
-The current batch covers the character library, wallpapers for every day of 2027 for desktop and phone (February is "Shüräle in the data centre", March the spring thaw with kalfak-ops and Nauruz, April Su anasy and the golden comb with the Day of the native language on the 26th, May the kystybyi month where everything is wrapped in sidecars, June Sabantuy with every contest as a Kubernetes failure mode, July a cluster boiling in the Kazan cauldron, August the bälesh monolith sawn into chak-chak microservices with a Republic Day card on the 30th, September äbi studying for the CKA exam, October goose plucking as garbage collection, November wedding season where the matchmaker schedules pods and kalym is the cloud bill, December Kysh babai shipping the release while Kar kyzy keeps quorum, with a New Year card on the 31st), sixteen stickers, thirty-three Telegram emoji, a Slack emoji pack with four animated GIFs, and a seamless chat background in light and dark variants.
+The current batch covers the character library, wallpapers for every day of 2027 for desktop and phone (February is "Shüräle in the data centre", March the spring thaw with kalfak-ops and Nauruz, April Su anasy and the golden comb with the Day of the native language on the 26th, May the kystybyi month where everything is wrapped in sidecars, June Sabantuy with every contest as a Kubernetes failure mode, July a cluster boiling in the Kazan cauldron, August the bälesh monolith sawn into chak-chak microservices with a Republic Day card on the 30th, September äbi studying for the CKA exam, October goose plucking as garbage collection, November wedding season where the matchmaker schedules pods and kalym is the cloud bill, December Kysh babai shipping the release while Kar kyzy keeps quorum, with a New Year card on the 31st), forty stickers (six of them Telegram video stickers), thirty-three Telegram emoji, a Slack emoji pack with four animated GIFs, a seamless chat background in light and dark variants, three Telegram colour themes, and scripts that change the wallpaper every day.
 
 ## Build
 
@@ -18,6 +18,8 @@ python3 build.py emoji            # Telegram custom emoji
 python3 build.py slack            # Slack emoji pack and zip
 python3 build.py backgrounds      # chat background tiles
 python3 build.py phrases          # regenerate data/phrases-review.md
+.venv/bin/python tools/themes.py  # Telegram colour themes into out/themes
+.venv/bin/python tools/release.py # per-month zips and the rest of the pack into out/release
 ```
 
 The script needs `rsvg-convert`, ImageMagick 7 (`magick`) and `cwebp` on the PATH. The die-cut step needs numpy, scipy, scikit-image and Pillow; when they are missing, `build.py` re-runs itself under `.venv/bin/python`. `JOBS=4 python3 build.py january` renders days in parallel.
@@ -43,7 +45,7 @@ The build stops with an error when any of the following happens:
 For each sticker it writes:
 - `out/stickers/NN-name.webp`, 512 px for Telegram;
 - `out/print/NN-name.pdf` and `.svg` with the artwork and a separate cut path in the spot colour `CutContour` (100% magenta, hairline);
-- `out/print/sheet-A3.pdf` (all sixteen on one page) and `out/print/sheet-A4.pdf`.
+- `out/print/sheet-A3.pdf` (all forty) and `out/print/sheet-A4.pdf`.
 
 `out/print/` is not committed; `python3 build.py stickers` recreates it. `stickers-guide.md` explains every sticker and when to send it.
 
@@ -56,7 +58,7 @@ For each sticker it writes:
 | `src/gags.py` | one gag scene per day on a 1600×1000 stage, with speech bubbles and translations |
 | `src/scenes.py` | backgrounds: kitchen, bathhouse, village, lake with the Kazan kremlin, data centre, forest, hallway |
 | `src/wallpaper.py` | the calendar sheet, greeting-card decorations, WordArt, photobombs and the layout of both formats |
-| `src/stickers.py` | the sixteen sticker compositions |
+| `src/stickers.py` | the forty sticker compositions; `src/stickers_anim.py` animates six of them |
 | `src/diecut.py` | the die-cut pipeline and the PDF and SVG writers |
 | `src/fonts.py` | font roles, fontconfig environment and the coverage check |
 | `src/alif.py` | Cyrillic to Latin and Arabic script, a port of `tatarnetes/lib/alif.sh` |
@@ -66,6 +68,9 @@ For each sticker it writes:
 | `out/<month>/` | wallpapers, 3840×2160 and 1290×2796 (generated, not committed) |
 | `out/emoji/` | Telegram custom emoji, 100×100 WebP, with source SVG |
 | `out/slack-emoji/`, `out/slack-emoji.zip` | Slack emoji, 128×128 PNG and GIF; upload steps in `slack-emoji.md` |
+| `tools/themes.py`, `themes.md` | Telegram themes «Ковёр», «Ичиги», «Катык» for Desktop and Android, and a recipe for iOS |
+| `autochange/`, `autochange.md` | daily wallpaper change: launchd agent for macOS, Shortcuts recipe for iPhone, notes for Android |
+| `tools/release.py` | packs `out/release/`: desktop and phone zips per month, stickers, emoji, themes, checksums |
 | `out/backgrounds/` | 2560×2560 seamless chat background tiles: light, dark, and the doodles alone on transparent for Telegram's pattern backgrounds |
 | `src/emoji.py`, `src/pattern.py` | the emoji set and the doodle pattern |
 | `src/gags_feb.py` … `src/gags_dec.py` | the gag scenes for February to December |
