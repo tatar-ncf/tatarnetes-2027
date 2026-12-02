@@ -36,6 +36,7 @@ import wallpaper  # noqa: E402
 import diecut  # noqa: E402
 import emoji as E  # noqa: E402
 import pattern as P  # noqa: E402
+import slack as SL  # noqa: E402
 
 OUT = os.path.join(ROOT, "out")
 import fonts  # noqa: E402
@@ -296,13 +297,60 @@ def backgrounds():
         os.path.join(OUT, "preview-backgrounds.png"))
 
 
+def slack():
+    """Slack emoji: 128x128 PNG and four looping GIFs, a zip and out/preview-slack.png."""
+    import zipfile
+    d = os.path.join(OUT, "slack-emoji")
+    tmp = os.path.join(OUT, ".tmp", "slack")
+    os.makedirs(tmp, exist_ok=True)
+    files = []
+    for i in range(len(SL.STATIC)):
+        name, svg = SL.static_svg(i)
+        src = os.path.join(d, "svg", f"{name}.svg")
+        write(src, svg)
+        png = os.path.join(d, f"{name}.png")
+        run("rsvg-convert", "-w", "128", "-h", "128", src, "-o", png)
+        files.append(png)
+    for name, frames_fn, delay in SL.ANIMATED:
+        frames = []
+        for k, (body, vb) in enumerate(frames_fn()):
+            src = os.path.join(tmp, f"{name}-{k:02d}.svg")
+            write(src, SL.frame_svg(body, vb))
+            png = os.path.join(tmp, f"{name}-{k:02d}.png")
+            run("rsvg-convert", "-w", "128", "-h", "128", src, "-o", png)
+            frames.append(png)
+        gif = os.path.join(d, f"{name}.gif")
+        run("magick", "-delay", str(delay), "-dispose", "Background", *frames, "-loop", "0",
+            "-background", "none", "-layers", "OptimizePlus", gif)
+        files.append(gif)
+    for f in files:
+        if os.path.getsize(f) > 128 * 1024:
+            raise SystemExit(f"{f}: larger than 128 KB, Slack will reject it")
+    with zipfile.ZipFile(os.path.join(OUT, "slack-emoji.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(files):
+            z.write(f, os.path.basename(f))
+    stills = []
+    for f in sorted(files):
+        s = os.path.join(tmp, "still", os.path.basename(f).rsplit(".", 1)[0] + ".png")
+        os.makedirs(os.path.dirname(s), exist_ok=True)
+        run("magick", f + ("[3]" if f.endswith(".gif") else ""), "-filter", "point", "-resize", "256x256", s)
+        stills.append(s)
+    parts = []
+    for bg, fg in (("#ffffff", "#1d1c1d"), ("#1a1d21", "#d1d2d3")):
+        a = os.path.join(tmp, f"slack-{bg[1:]}.png")
+        run("magick", "montage", "-font", FONT, "-pointsize", "18", "-fill", fg, "-label", "%t", *stills,
+            "-tile", "9x", "-geometry", "256x256+12+12", "-background", bg, a)
+        parts.append(a)
+    run("magick", *parts, "-append", "-depth", "8", os.path.join(OUT, "preview-slack.png"))
+
+
 def main(argv):
-    parts = argv[:1] or ["characters", "stickers", "emoji", "backgrounds", "january", "february", "phrases"]
+    parts = argv[:1] or ["characters", "stickers", "emoji", "slack", "backgrounds", "january", "february", "phrases"]
     if parts[0] in ("january", "february") and len(argv) > 1:
         {"january": january, "february": february}[parts[0]]({int(x) for x in argv[1:]})
         return
     for p in parts:
-        {"characters": characters, "stickers": stickers, "emoji": emoji, "backgrounds": backgrounds, "january": january, "february": february,
+        {"characters": characters, "stickers": stickers, "emoji": emoji, "slack": slack, "backgrounds": backgrounds, "january": january, "february": february,
          "phrases": phrases}[p]()
 
 
