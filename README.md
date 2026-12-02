@@ -2,7 +2,7 @@
 
 A vector art pack for the New Year. It contains a tear-off calendar wallpaper for every day of 2027 and Telegram stickers that can also be printed and cut on a plotter. Emoji and chat backgrounds will come later. Everything is drawn as hand-written SVG by a Python generator, so one character library feeds every format. The concept (in Russian) is in `CONCEPT.md`.
 
-The current batch covers the character library, January 2027 wallpapers for desktop and phone, and sixteen stickers.
+The current batch covers the character library, January and February 2027 wallpapers for desktop and phone (February is "Shüräle in the data centre"), sixteen stickers, thirty-three custom emoji and a seamless chat background in light and dark variants.
 
 ## Build
 
@@ -12,6 +12,9 @@ python3 build.py                  # everything
 python3 build.py characters       # character sheet only
 python3 build.py stickers         # stickers, print files and sheets
 python3 build.py january 1 2 31   # selected January days only
+python3 build.py february         # February wallpapers
+python3 build.py emoji            # Telegram custom emoji
+python3 build.py backgrounds      # chat background tiles
 python3 build.py phrases          # regenerate data/phrases-review.md
 ```
 
@@ -58,7 +61,11 @@ For each sticker it writes:
 | `data/days-2027-01.tsv` | one row per day: scene, gag, blessing and holiday in Tatar and Russian, register, photobomb |
 | `data/phrases-review.md` | every Tatar phrase on the images with its Russian meaning, for a native speaker to check |
 | `out/preview-*.png` | contact sheets for review |
-| `out/january/` | wallpapers, 3840×2160 and 1290×2796 (generated, not committed) |
+| `out/january/`, `out/february/` | wallpapers, 3840×2160 and 1290×2796 (generated, not committed) |
+| `out/emoji/` | Telegram custom emoji, 100×100 WebP, with source SVG |
+| `out/backgrounds/` | 2560×2560 seamless chat background tiles: light, dark, and the doodles alone on transparent for Telegram's pattern backgrounds |
+| `src/emoji.py`, `src/pattern.py` | the emoji set and the doodle pattern |
+| `src/gags_feb.py` | the February gag scenes |
 
 ## License
 

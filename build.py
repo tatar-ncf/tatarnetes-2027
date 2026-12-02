@@ -2,7 +2,7 @@
 """Rebuild out/ from src/ and data/.
 
     python3 build.py                 # everything
-    python3 build.py stickers        # one part: characters | stickers | emoji | january | february | phrases
+    python3 build.py stickers        # one part: characters | stickers | emoji | backgrounds | january | february | phrases
     python3 build.py january 1 2 31  # only these days
 
 Needs rsvg-convert, magick (ImageMagick 7) and cwebp on PATH, and the
@@ -35,6 +35,7 @@ import stickers as S  # noqa: E402
 import wallpaper  # noqa: E402
 import diecut  # noqa: E402
 import emoji as E  # noqa: E402
+import pattern as P  # noqa: E402
 
 OUT = os.path.join(ROOT, "out")
 import fonts  # noqa: E402
@@ -271,13 +272,37 @@ def emoji():
         os.path.join(OUT, "preview-emoji.png"))
 
 
+def backgrounds():
+    """Seamless 2560x2560 chat background tiles (light, dark, transparent) and a preview."""
+    d = os.path.join(OUT, "backgrounds")
+    tmp = os.path.join(OUT, ".tmp")
+    os.makedirs(tmp, exist_ok=True)
+    tiles = {}
+    for name, svg in (("light", P.pattern_svg("light")), ("dark", P.pattern_svg("dark")), ("pattern", P.pattern_alpha_svg())):
+        src = os.path.join(d, "svg", f"{name}.svg")
+        write(src, svg)
+        png = os.path.join(d, f"tatar-doodles-{name}.png")
+        run("rsvg-convert", "-w", str(P.TILE), "-h", str(P.TILE), src, "-o", png)
+        tiles[name] = png
+    # preview: each tile repeated 2x2 at reduced size, so a seam would show
+    parts = []
+    for name in ("light", "dark"):
+        t = os.path.join(tmp, f"bg-{name}.png")
+        run("magick", tiles[name], "-resize", "900x900", t)
+        q = os.path.join(tmp, f"bg-{name}-2x2.png")
+        run("magick", "(", t, t, "+append", ")", "(", t, t, "+append", ")", "-append", q)
+        parts.append(q)
+    run("magick", *parts, "-background", "#888888", "-splice", "20x0", "+append", "-depth", "8",
+        os.path.join(OUT, "preview-backgrounds.png"))
+
+
 def main(argv):
-    parts = argv[:1] or ["characters", "stickers", "emoji", "january", "february", "phrases"]
+    parts = argv[:1] or ["characters", "stickers", "emoji", "backgrounds", "january", "february", "phrases"]
     if parts[0] in ("january", "february") and len(argv) > 1:
         {"january": january, "february": february}[parts[0]]({int(x) for x in argv[1:]})
         return
     for p in parts:
-        {"characters": characters, "stickers": stickers, "emoji": emoji, "january": january, "february": february,
+        {"characters": characters, "stickers": stickers, "emoji": emoji, "backgrounds": backgrounds, "january": january, "february": february,
          "phrases": phrases}[p]()
 
 
