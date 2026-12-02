@@ -6,6 +6,7 @@ i.e. heroes with an action preset, an object, and a setting.
 """
 
 import random
+import threading
 
 import characters as C
 from kit import (GREEN, GREEN_D, GREEN_M, GOLD, GOLD_D, GOLD_L, RED, RED_D, MILK, INK,
@@ -197,8 +198,14 @@ def _window(x, y, w, h, night=False, frost=True):
     return "".join(o)
 
 
+_LOCAL = threading.local()
+
+
 def _snowfall(W, H, seed, n=80, color="#ffffff"):
     rnd = random.Random(seed)
+    if getattr(_LOCAL, "thaw", False):
+        return "".join(f'<path d="M{x:.0f},{y:.0f} q-9,16 0,22 q9,-6 0,-22Z" fill="#7fc8f0" opacity="0.7"/>'
+                       for x, y in ((rnd.uniform(0, W), rnd.uniform(0, H * 0.9)) for _ in range(n // 3)))
     return "".join(snowflake(rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(5, 14), color, rnd.uniform(0.4, 0.9)) for _ in range(n))
 
 
@@ -296,7 +303,15 @@ def _kremlin(x, gy, s, lean=4):
 
 
 def setting(name, W, H, gy, seed=0):
-    """Portrait formats keep the top third free of objects (clock and widgets)."""
+    """Portrait formats keep the top third free of objects (clock and widgets).
+    A "_thaw" suffix turns any outdoor setting into March: drops instead of snow, puddles and grass."""
+    if name.endswith("_thaw"):
+        _LOCAL.thaw = True
+        try:
+            base = setting(name[:-5], W, H, gy, seed)
+        finally:
+            _LOCAL.thaw = False
+        return base + _thaw_overlay(W, H, gy, seed)
     rnd = random.Random(seed)
     portrait = H > W
     o = []
@@ -415,6 +430,29 @@ def setting(name, W, H, gy, seed=0):
         o.append(_more_settings(name, W, H, gy, rnd, portrait))
     else:
         raise KeyError(name)
+    return "".join(o)
+
+
+def _thaw_overlay(W, H, gy, seed):
+    rnd = random.Random(seed + 77)
+    o = []
+    portrait = H > W
+    sx, sy, sr = (W * 0.8, H * 0.3, W * 0.09) if portrait else (W * 0.9, H * 0.13, H * 0.08)
+    o.append(f'<circle cx="{sx}" cy="{sy}" r="{sr*1.5}" fill="#fff3b0" opacity="0.5"/><circle cx="{sx}" cy="{sy}" r="{sr}" {st("#ffd84a", 8)}/>')
+    # thawed earth with grass along the ground
+    for k in range(int(W / 260) + 1):
+        x = k * 260 + rnd.uniform(-60, 60)
+        w = rnd.uniform(140, 260)
+        y = gy + rnd.uniform(-6, 40)
+        o.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{w/2:.0f}" ry="{w*0.12:.0f}" fill="#8a6a46" stroke="{INK}" stroke-width="5"/>')
+        for j in range(5):
+            gx = x - w * 0.3 + j * w * 0.15
+            o.append(line(f"M{gx:.0f},{y:.0f} q-6,-26 4,-40 M{gx+10:.0f},{y:.0f} q8,-22 -2,-34", 6, "#3fa34d"))
+    for k in range(int(W / 700) + 1):
+        x = k * 700 + rnd.uniform(200, 500)
+        y = gy + rnd.uniform(50, 120)
+        o.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rnd.uniform(120,200):.0f}" ry="26" fill="#9fd6f5" stroke="#5aa8d8" stroke-width="6"/>'
+                 + line(f"M{x-60:.0f},{y-6:.0f} l60,0", 5, "#ffffff"))
     return "".join(o)
 
 

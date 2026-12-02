@@ -922,3 +922,5 @@ GAGS.update(FEB)
 
 def stage(key, v=None):
     return GAGS[key](v or {})
+from gags_mar import MAR  # noqa: E402
+GAGS.update(MAR)
