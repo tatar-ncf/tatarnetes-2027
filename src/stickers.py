@@ -94,7 +94,7 @@ STICKERS = [
         + plate("РЕСУРС МИНЕКЕ!", 458, 50, "Ресурс мой!")),
     ("09-chuvash-peek", "А вы тут что, кластер? — соседка из-за двери", lambda:
         f'<g transform="translate(384,124) rotate(-8) scale(1.25) translate(-200,-150)">{C.chuvash("grin", "peek", tongue=True)}</g>'
-        + door() + plate("А ВЫ ТУТ ЧТО,|КЛАСТЕР?", 430, 44, w=360, x=200)),
+        + door() + plate("А ВЫ ТУТ ЧТО,|КЛАСТЕР?", 420, 54, w=440, x=236)),
     ("10-chuvash-min-da-kuzak", "Мин дә кузак — Я тоже под", lambda:
         put(C.chuvash("grin", "sit"), 50, 10, 1.0) + plate("МИН ДӘ КУЗАК", 456, 58, "Я тоже под")),
     ("11-zilant-delete-ns", "Зилант и delete ns", lambda:

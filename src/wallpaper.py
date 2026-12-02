@@ -217,7 +217,7 @@ def photobomb(mode, W, H, s, pad_box=None):
         # the khushpu neighbour leans out from behind the calendar sheet
         x, y, w, h = pad_box
         woman = C.chuvash("grin", "peek", tongue=True)
-        return f'<g transform="translate({x+w+70*s},{y+h*(0.22 if W > H else 0.8)}) rotate(24) scale({s}) translate(-200,-120)">{woman}</g>'
+        return f'<g transform="translate({x+w+70*s if W > H else x+w+120*s},{y+h*0.22 if W > H else y+h*0.62}) rotate({24 if W > H else 68}) scale({s}) translate(-200,-120)">{woman}</g>'
     return ""
 
 

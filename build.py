@@ -58,7 +58,7 @@ def characters():
         svg = kit.svg_doc(400, 400, C.ALL[n]())
         write(os.path.join(d, f"{n}.svg"), svg)
         run("rsvg-convert", "-w", "512", "-h", "512", os.path.join(d, f"{n}.svg"), "-o", os.path.join(d, f"{n}.png"))
-    run("magick", "montage", *[os.path.join(d, f"{n}.png") for n in names], "-font", FONT, "-label", "%t",
+    run("magick", "montage", "-font", FONT, "-label", "%t", *[os.path.join(d, f"{n}.png") for n in names],
         "-tile", "5x", "-geometry", "300x300+10+10", "-background", "#eef3e6", os.path.join(OUT, "preview-characters.png"))
 
 
@@ -105,7 +105,7 @@ def stickers():
         print(f"  {name}: one piece, 1 closed cut path, {w:.1f} x {h:.1f} mm")
     # contact sheet: each sticker on a Telegram-like chat background at 512, plus a 100px row
     big = os.path.join(tmp, "stickers-big.png")
-    run("magick", "montage", *pngs, "-font", FONT, "-label", "%t", "-pointsize", "18", "-tile", "4x",
+    run("magick", "montage", "-font", FONT, "-pointsize", "18", "-label", "%t", *pngs, "-tile", "4x",
         "-geometry", "400x400+16+16", "-background", "#8fb39a", big)
     small = os.path.join(tmp, "stickers-small.png")
     run("magick", "montage", *pngs, "-font", FONT, "-tile", "16x", "-geometry", "100x100+10+10", "-background", "#8fb39a", small)
@@ -143,9 +143,9 @@ def january(only=None):
     phone = sorted(os.path.join(OUT, "january", "phone", f) for f in os.listdir(os.path.join(OUT, "january", "phone")) if f.endswith(".png"))
     a = os.path.join(tmp, "jan-desktop.png")
     b = os.path.join(tmp, "jan-phone.png")
-    run("magick", "montage", *desk, "-font", FONT, "-label", "%t", "-pointsize", "16", "-tile", "6x",
+    run("magick", "montage", "-font", FONT, "-pointsize", "22", "-fill", "#ffffff", "-label", "%t", *desk, "-tile", "6x",
         "-geometry", "480x270+8+8", "-background", "#20302a", "-fill", "#ffffff", a)
-    run("magick", "montage", *phone, "-font", FONT, "-label", "%t", "-pointsize", "16", "-tile", "16x",
+    run("magick", "montage", "-font", FONT, "-pointsize", "16", "-fill", "#ffffff", "-label", "%t", *phone, "-tile", "16x",
         "-geometry", "180x390+6+6", "-background", "#20302a", "-fill", "#ffffff", b)
     run("magick", a, b, "-background", "#20302a", "-gravity", "center", "-append", "-depth", "8",
         os.path.join(OUT, "preview-january.png"))
