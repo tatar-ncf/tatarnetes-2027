@@ -289,15 +289,20 @@ def _kremlin(x, gy, s, lean=4):
 
 
 def setting(name, W, H, gy, seed=0):
+    """Portrait formats keep the top third free of objects (clock and widgets)."""
     rnd = random.Random(seed)
+    portrait = H > W
     o = []
     if name in ("village", "village_night", "forest"):
         night = name == "village_night"
         o.append(f'<rect width="{W}" height="{H}" fill="url(#{"skynight" if night else "skyday"})"/>')
+        if night and not portrait:
+            pass
         if night:
             for _ in range(int(W * H / 40000)):
                 o.append(star4(rnd.uniform(0, W), rnd.uniform(0, gy * 0.7), rnd.uniform(4, 12), "#fff6c8"))
-            o.append(f'<circle cx="{W*0.86}" cy="{H*0.14}" r="{min(W,H)*0.06}" fill="#fff6c8"/>'
+            if not portrait:
+                o.append(f'<circle cx="{W*0.86}" cy="{H*0.14}" r="{min(W,H)*0.06}" fill="#fff6c8"/>'
                      f'<circle cx="{W*0.86+min(W,H)*0.025}" cy="{H*0.14-min(W,H)*0.015}" r="{min(W,H)*0.055}" fill="url(#skynight)"/>')
         # far hills
         o.append(f'<path d="M0,{gy-H*0.12} Q{W*0.25},{gy-H*0.22} {W*0.5},{gy-H*0.13} T{W},{gy-H*0.15} L{W},{H} L0,{H}Z" fill="{"#c9d7ea" if night else "#eef6fb"}"/>')
@@ -328,9 +333,9 @@ def setting(name, W, H, gy, seed=0):
     elif name == "kitchen":
         o.append(f'<rect width="{W}" height="{H}" fill="url(#wallp)"/>')
         ww = min(W, H) * 0.3
-        o.append(_window(W * 0.8 - ww / 2, H * 0.2, ww, ww * 1.1, night=False))
+        o.append(_window(W * 0.8 - ww / 2, H * (0.4 if portrait else 0.2), ww, ww * 1.1, night=False))
         # shelf with plates
-        sy = H * 0.2
+        sy = H * (0.45 if portrait else 0.2)
         o.append(f'<rect x="{W*0.36}" y="{sy}" width="{W*0.22}" height="18" rx="6" {st(WOOD)}/>')
         for k in range(4):
             px = W * 0.38 + k * W * 0.05
@@ -350,7 +355,8 @@ def setting(name, W, H, gy, seed=0):
         # coat hooks with tiubeteikas
         for k in range(3):
             hx = W * 0.42 + k * W * 0.07
-            o.append(f'<circle cx="{hx}" cy="{H*0.3}" r="10" fill="{WOOD_D}"/>' + tiubeteika(hx, H * 0.3 + 40, 110, [GREEN_D, RED, "#1d5fa8"][k], tilt=-8 + k * 8))
+            hy_ = H * (0.42 if portrait else 0.3)
+            o.append(f'<circle cx="{hx}" cy="{hy_}" r="10" fill="{WOOD_D}"/>' + tiubeteika(hx, hy_ + 40, 110, [GREEN_D, RED, "#1d5fa8"][k], tilt=-8 + k * 8))
         o.append(f'<rect x="0" y="{gy}" width="{W}" height="{H-gy}" fill="url(#carpet)"/>')
         o.append(line(f"M0,{gy} L{W},{gy}", 10, INK))
         # galoshes by the door
@@ -365,15 +371,16 @@ def setting(name, W, H, gy, seed=0):
             o.append(f'<rect x="-20" y="{y+4}" width="{W+40}" height="{lh-8}" rx="{lh/2-4}" fill="{WOOD_L}" stroke="{WOOD_D}" stroke-width="6"/>')
             o.append(line(f"M{rnd.uniform(0,W*0.3)},{y+lh*0.45} l{rnd.uniform(200,600)},0 M{rnd.uniform(W*0.5,W)},{y+lh*0.55} l{rnd.uniform(200,500)},0", 4, "#c07c3e"))
         ww = min(W, H) * 0.22
-        o.append(f'<rect x="{W*0.78}" y="{H*0.16}" width="{ww}" height="{ww*0.8}" {st("#8fc8ee", 10)}/>'
-                 + line(f"M{W*0.78+ww/2},{H*0.16} l0,{ww*0.8}", 8, WOOD_D))
+        wy = H * (0.4 if portrait else 0.16)
+        o.append(f'<rect x="{W*0.78}" y="{wy}" width="{ww}" height="{ww*0.8}" {st("#8fc8ee", 10)}/>'
+                 + line(f"M{W*0.78+ww/2},{wy} l0,{ww*0.8}", 8, WOOD_D))
         # bench (polok)
         by = gy - H * 0.18
         o.append(f'<rect x="0" y="{by}" width="{W}" height="40" {st(WOOD)}/>')
         for k in range(6):
             o.append(f'<rect x="{W*(0.05+k*0.18)}" y="{by+40}" width="30" height="{gy-by-40}" {st(WOOD_D, 6)}/>')
         # hanging veniks
-        for k in range(2):
+        for k in range(0 if portrait else 2):
             vx = W * (0.5 + k * 0.1)
             o.append(line(f"M{vx},0 L{vx},{H*0.18}", 5, INK))
             for j, (dx, col) in enumerate(((-34, "#4a8a3c"), (34, "#4a8a3c"), (0, "#68b354"))):
@@ -384,7 +391,7 @@ def setting(name, W, H, gy, seed=0):
             o.append(line(f"M{k*160},{gy} L{k*160-60},{H}", 5, "#6a3d14"))
         o.append(line(f"M0,{gy} L{W},{gy}", 10, INK))
         for _ in range(int(W * H / 1200000) + 3):
-            o.append(puff(rnd.uniform(W * 0.3, W), rnd.uniform(H * 0.1, gy * 0.7), rnd.uniform(70, 150), "#ffffff", rnd.uniform(0.55, 0.75)))
+            o.append(puff(rnd.uniform(W * 0.3, W), rnd.uniform(H * (0.42 if portrait else 0.1), gy * 0.75), rnd.uniform(70, 150), "#ffffff", rnd.uniform(0.55, 0.75)))
     elif name == "datacenter":
         o.append(f'<rect width="{W}" height="{H}" fill="url(#dcwall)"/>')
         rw = min(W, H) * 0.2

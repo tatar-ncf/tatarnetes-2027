@@ -75,21 +75,21 @@ def date_scripts(d):
 # the pad
 # ---------------------------------------------------------------------------
 
-def pad(x, y, w, h, day, d, card, show_blessing, num=0.56):
-    """Tear-off calendar pad on a little carved board."""
+def tea_windows(d, breaks=3):
+    """Tea breaks of the day: same formula as tatarnetes/lib/teatime.sh (tea_windows)."""
+    seed = int(d.strftime("%Y%m%d"))
+    mins = sorted((seed * (i * 37 + 13) + i * 101) % 1440 for i in range(1, breaks + 1))
+    return [f"{m // 60:02d}:{m % 60:02d}" for m in mins]
+
+
+def _frame(x, y, w, h, d):
     o = []
-    red = card or d.weekday() >= 5
-    num_col = RED if red else GREEN_D
-    # board
     o.append(f'<rect x="{x-w*0.05}" y="{y-w*0.09}" width="{w*1.1}" height="{h+w*0.13}" rx="{w*0.04}" {st("#7a4a22", w*0.012)} filter="url(#shadow)"/>')
     o.append(f'<rect x="{x-w*0.03}" y="{y-w*0.07}" width="{w*1.06}" height="{h+w*0.09}" rx="{w*0.03}" fill="none" stroke="{GOLD}" stroke-width="{w*0.006}" stroke-dasharray="{w*0.01} {w*0.012}"/>')
     o.append(f'<circle cx="{x+w/2}" cy="{y-w*0.045}" r="{w*0.018}" {st("#c0c6cc", w*0.006)}/>')
-    # pages underneath (stack edge)
     for k in range(3, 0, -1):
         o.append(f'<rect x="{x+k*w*0.006}" y="{y+k*w*0.008}" width="{w}" height="{h}" fill="#efe6d0" stroke="#bfae8a" stroke-width="{w*0.003}"/>')
-    # sheet
     o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{MILK}" stroke="#bfae8a" stroke-width="{w*0.003}"/>')
-    # torn stubs at the top (binding)
     rnd = random.Random(d.day)
     tear = f"M{x},{y} L{x},{y+w*0.05}"
     n = 40
@@ -99,6 +99,18 @@ def pad(x, y, w, h, day, d, card, show_blessing, num=0.56):
     o.append(f'<path d="{tear}" fill="#e7dcc0" stroke="#bfae8a" stroke-width="{w*0.002}"/>')
     for k in range(9):
         o.append(f'<circle cx="{x + w*(0.1 + k*0.1)}" cy="{y+w*0.02}" r="{w*0.008}" fill="#7a4a22"/>')
+    return "".join(o)
+
+
+def pad(x, y, w, day, d, card, show_blessing, num=0.56, extra=None, min_h=0):
+    """Tear-off calendar pad on a little carved board. Height follows the content.
+
+    show_blessing: False | "plain" | "script"; extra: None | "tea" | "kitten".
+    Returns (svg, height).
+    """
+    o = []
+    red = card or d.weekday() >= 5
+    num_col = RED if red else GREEN_D
     # header band
     hy = y + w * 0.07
     hb = w * 0.11
@@ -114,7 +126,6 @@ def pad(x, y, w, h, day, d, card, show_blessing, num=0.56):
     # weekday
     wy = ny + w * 0.1
     o.append(f'<text x="{x+w/2}" y="{wy}" font-family="{F_HEAD}" font-weight="bold" font-size="{w*0.085}" text-anchor="middle" fill="{num_col}" letter-spacing="{w*0.01}">{WEEKDAYS[d.weekday()].upper()}</text>')
-    # ornament divider
     dy = wy + w * 0.05
     o.append(line(f"M{x+w*0.12},{dy} L{x+w*0.42},{dy} M{x+w*0.58},{dy} L{x+w*0.88},{dy}", w * 0.004, GOLD_D))
     o.append(tamga(x + w / 2, dy, w / 900 * 0.9, RED, 3))
@@ -126,16 +137,16 @@ def pad(x, y, w, h, day, d, card, show_blessing, num=0.56):
     rl, rs = fit(day["holiday_ru"], w * 0.84, w * 0.04, 2, k=0.5)
     o.append(tlines(x + w / 2, cy, rl, rs, "#6b5a48", F_RU, "normal", style="italic"))
     cy += rs * 1.18 * (len(rl) - 1)
-    # blessing on the sheet
     if show_blessing:
         cy += w * 0.06
         o.append(line(f"M{x+w*0.3},{cy-w*0.025} L{x+w*0.7},{cy-w*0.025}", w * 0.002, "#bfae8a"))
         cy += w * 0.04
         if show_blessing == "script":
-            bl, bs = fit(day["blessing_tt"], w * 0.9, w * 0.085, 3, k=0.5)
-            o.append(tlines(x + w / 2, cy + bs * 0.3, bl, bs, "url(#cardtext)", F_SCRIPT, "bold",
+            bl, bs = fit(day["blessing_tt"], w * 0.92, w * 0.08, 3, k=0.5)
+            cy += bs * 0.35
+            o.append(tlines(x + w / 2, cy, bl, bs, "url(#cardtext)", F_SCRIPT, "bold", lh=1.1,
                             extra=f'stroke="#ffffff" stroke-width="{bs*0.06:.1f}" paint-order="stroke fill"'))
-            cy += bs * 1.18 * (len(bl) - 1) + bs * 0.3
+            cy += bs * 1.1 * (len(bl) - 1) + bs * 0.25
         else:
             bl, bs = fit(day["blessing_tt"], w * 0.84, w * 0.052, 2)
             o.append(tlines(x + w / 2, cy, bl, bs, GREEN_D, F_BODY))
@@ -143,18 +154,31 @@ def pad(x, y, w, h, day, d, card, show_blessing, num=0.56):
         cy += w * 0.05
         rl, rs = fit(day["blessing_ru"], w * 0.84, w * 0.036, 2, k=0.5)
         o.append(tlines(x + w / 2, cy, rl, rs, "#6b5a48", F_RU, "normal", style="italic"))
-    # date in three scripts (small, bottom-left) + tulip sprig bottom-right
+        cy += rs * 1.18 * (len(rl) - 1)
+    if extra == "tea":
+        cy += w * 0.09
+        o.append(f'<g transform="translate({x+w*0.1},{cy-w*0.085}) scale({w/900*0.3})">{C.samovar("tea", boiling=True)}</g>')
+        o.append(f'<text x="{x+w*0.23}" y="{cy-w*0.02}" font-family="{F_BODY}" font-weight="bold" font-size="{w*0.04}" fill="{GOLD_D}">Чәй вакыты:</text>')
+        o.append(f'<text x="{x+w*0.23}" y="{cy+w*0.035}" font-family="{F_HEAD}" font-weight="bold" font-size="{w*0.05}" fill="{GREEN_D}" letter-spacing="{w*0.004}">{"  ·  ".join(tea_windows(d))}</text>')
+        cy += w * 0.05
+    elif extra == "kitten":
+        ks = w / 900 * 0.85
+        o.append(rose(x + w * 0.24, cy + w * 0.33, w * 0.05) + rose(x + w * 0.76, cy + w * 0.34, w * 0.05))
+        o.append(f'<g transform="translate({x+w/2-200*ks},{cy+w*0.02}) scale({ks})">{C.kitten("joy")}</g>')
+        cy += w * 0.02 + 400 * ks
+    # date in three scripts, left; tulip sprig, right
     cyr, lat, arab = date_scripts(d)
     fs = w * 0.026
-    by = y + h - w * 0.035 - fs * 2.6
+    by = cy + w * 0.08
     o.append(f'<text x="{x+w*0.05}" y="{by}" font-family="{F_RU}" font-size="{fs}" fill="#6b5a48">{escape(cyr)}</text>')
     o.append(f'<text x="{x+w*0.05}" y="{by+fs*1.3}" font-family="{F_RU}" font-size="{fs}" fill="#6b5a48">{escape(lat)}</text>')
     o.append(f'<text x="{x+w*0.05}" y="{by+fs*2.7}" font-family="{F_ARAB}" font-size="{fs*1.1}" fill="#6b5a48" direction="rtl" unicode-bidi="embed" text-anchor="end">{escape(arab)}</text>')
-    o.append(tulip_sprig(x + w * 0.9, y + h - w * 0.09, w / 900 * 1.4))
+    h = max(min_h, by + fs * 2.7 + w * 0.045 - y)
+    o.append(tulip_sprig(x + w * 0.9, y + h - w * 0.07, w / 900 * 1.4))
     if card:
         o.append(rose(x + w * 0.06, y + w * 0.2, w * 0.035))
         o.append(sparkles(10, (x + w * 0.05, y + w * 0.2, x + w * 0.95, y + w * 0.75), d.day * 3, (GOLD, "#ff7eb6", GOLD_L), w * 0.01, w * 0.03))
-    return "".join(o)
+    return _frame(x, y, w, h, d) + "".join(o), h
 
 
 # ---------------------------------------------------------------------------
@@ -178,11 +202,13 @@ def rose_cluster(x, y, r, seed):
 
 
 def photobomb(edge, W, H, s):
+    """The Chuvash neighbour sneaks in from an edge, below the pad, never explained."""
     peek = C.chuvash("grin", "peek", tongue=True)
     if edge == "left":
-        return f'<g transform="translate({-30},{H*0.62}) rotate(90) scale({s}) translate(-200,-400)">{peek}</g>'
+        return f'<g transform="translate({-30},{H*0.84}) rotate(80) scale({s}) translate(-200,-400)">{peek}</g>'
     if edge == "right":
-        return f'<g transform="translate({W+30},{H*0.5}) rotate(-90) scale({s}) translate(-200,-400)">{peek}</g>'
+        y = H * (0.42 if W > H else 0.8)
+        return f'<g transform="translate({W+30},{y}) rotate(-80) scale({s}) translate(-200,-400)">{peek}</g>'
     # bottom: rises from the bottom edge
     return f'<g transform="translate({W*0.5},{H+60}) rotate(-8) scale({s}) translate(-200,-400)">{peek}</g>'
 
@@ -203,30 +229,32 @@ def sheet(day, fmt):
         if card:
             body.append(f'<rect width="{W}" height="{H}" fill="url(#cardglow)"/>')
         body.append(heroes)
-        body.append(pad(250, 230, 960, 1440, day, d, card, False if card else "plain"))
+        body.append(pad(250, 230, 960, day, d, card, False if card else "plain",
+                        extra="kitten" if card else "tea", min_h=1300)[0])
         if card:
             t, yb = card_blessing(2330, 300, day["blessing_tt"], 190, 1700)
             body.append(t)
             body.append(f'<text x="2300" y="{yb+20}" font-family="{F_RU}" font-style="italic" font-size="58" text-anchor="middle" fill="#7a1d4a" stroke="#ffffff" stroke-width="8" paint-order="stroke fill">{escape(day["blessing_ru"])}</text>')
             body.append(rose_cluster(3480, 200, 70, seed) + rose_cluster(1450, 1960, 80, seed + 1))
             body.append(sparkles(90, (1300, 60, 3500, 1300), seed, ("#ffffff", GOLD_L, "#ffb3d9"), 8, 34))
-            body.append(f'<g transform="translate(3330,1730) scale(0.95)">{C.kitten("joy")}</g>')
         if day.get("photobomb"):
             body.append(photobomb(day["photobomb"], W, H, 1.6))
     else:
         W, H = 1290, 2796
         gy = 2600
-        bg, heroes = scenes.compose(day["scene"], W, H, gy, (40, 1250), seed, unit=1.05)
+        p_svg, p_h = pad(215, 1010, 860, day, d, card, "script" if card else "plain", num=0.36)
+        n = len(scenes.parse_scene(day["scene"])[0])
+        avail = gy - (1010 + p_h + 40)
+        unit = min(avail / 400 / 1.0, {1: 1.9, 2: 1.45}.get(n, 1.08))
+        bg, heroes = scenes.compose(day["scene"], W, H, gy, (30, 1260), seed, unit=unit)
         body = [bg]
         if card:
             body.append(f'<rect width="{W}" height="{H}" fill="url(#cardglow)"/>')
-        body.append(pad(195, 1000, 900, 1250, day, d, card, "script" if card else "plain", num=0.42))
+        body.append(p_svg)
         body.append(heroes)
         if card:
             body.append(sparkles(40, (40, 960, 1250, 2300), seed, ("#ffffff", GOLD_L, "#ffb3d9"), 8, 26))
             body.append(rose_cluster(1080, 1010, 46, seed))
-            if len(scenes.parse_scene(day["scene"])[0]) < 3:
-                body.append(f'<g transform="translate(1010,2370) scale(0.62)">{C.kitten("joy")}</g>')
         if day.get("photobomb"):
             body.append(photobomb(day["photobomb"], W, H, 1.0))
     return svg_doc(W, H, "".join(body), scenes.DEFS + CARD_DEFS)

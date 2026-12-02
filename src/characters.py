@@ -575,7 +575,7 @@ def su_anasy(expr="smug", combing=True):
         o.append(f'<circle cx="316" cy="214" r="14" {st("#e6f1e8", 6)}/>')
     o.append(limb("M154,240 Q120,270 140,300", 16, "#e6f1e8"))
     # water waves in front
-    o.append(f'<path d="M0,330 Q50,300 100,330 T200,330 T300,330 T400,330 L400,400 L0,400Z" {st("#3d9bd6")}/>')
+    o.append(f'<path d="M40,340 Q120,300 200,330 T360,340 Q380,392 200,394 Q20,392 40,340Z" {st("#3d9bd6")}/>')
     o.append(line("M30,352 q20,-12 40,0 M150,360 q20,-12 40,0 M280,354 q20,-12 40,0", 5, "#bfe6ff"))
     # water lily (tulip-like) in hair
     o.append(tulip(152, 102, 1.3, PINK if False else "#f6a5c0", GOLD_D, 1.5, -20))
@@ -660,8 +660,8 @@ def koreshchelar(expr=("grin", "shout")):
     """The pair: one tears a kamzol, the other an embroidered shirt."""
     a = koreshche(expr[0], "kamzol", GREEN_D, RED)
     b = koreshche(expr[1], "shirt", RED, GOLD)
-    return (f'<g transform="translate(150,20) scale(0.62)">{b}</g>'
-            f'<g transform="translate(-2,20) scale(0.62)">{a}</g>')
+    return (f'<g transform="translate(150,147) scale(0.62)">{b}</g>'
+            f'<g transform="translate(-2,147) scale(0.62)">{a}</g>')
 
 
 # ---------------------------------------------------------------------------
