@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>org.tatar2027.wallpaper</string>
+    <key>ProgramArguments</key>
+    <array><string>/bin/bash</string><string>__SCRIPT_PATH__</string></array>
+    <key>RunAtLoad</key><true/>
+    <key>StartCalendarInterval</key>
+    <dict><key>Hour</key><integer>0</integer><key>Minute</key><integer>1</integer></dict>
+    <key>EnvironmentVariables</key>
+    <dict><key>WALLPAPER_DIR</key><string>__WALLPAPER_DIR__</string></dict>
+</dict>
+</plist>
