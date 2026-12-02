@@ -163,6 +163,8 @@ def _defs_wallpaper(bg="#e9f1df", fg="#cfe0bf"):
 
 
 DEFS = _defs_carpet() + _defs_wallpaper() + (
+    '<filter id="steamblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>'
+
     '<linearGradient id="skyday" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc8ee"/><stop offset="1" stop-color="#e6f4fb"/></linearGradient>'
     '<linearGradient id="skynight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b3a"/><stop offset="0.7" stop-color="#2a3f72"/><stop offset="1" stop-color="#4f6aa3"/></linearGradient>'
     '<linearGradient id="dcwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16324a"/><stop offset="1" stop-color="#21485f"/></linearGradient>'
@@ -267,22 +269,24 @@ def _rack(x, gy, w, h, seed):
 
 def _kremlin(x, gy, s, lean=4):
     """Kazan kremlin silhouette on the far shore, Söyembikä tower leaning."""
-    col = "#9db4c8"
-    o = [f'<rect x="{x}" y="{gy-60*s}" width="{520*s}" height="{60*s}" fill="{col}"/>']
+    col = "#6f87a0"
+    o = [f'<rect x="{x}" y="{gy-60*s}" width="{520*s}" height="{60*s}" fill="{col}" stroke="#3d5168" stroke-width="{3*s}"/>']
     for k in range(13):
         o.append(f'<rect x="{x+k*40*s}" y="{gy-74*s}" width="{22*s}" height="{16*s}" fill="{col}"/>')
     # round towers
     for tx in (x, x + 500 * s):
-        o.append(f'<rect x="{tx-10*s}" y="{gy-140*s}" width="{40*s}" height="{140*s}" fill="{col}"/><path d="M{tx-14*s},{gy-140*s} L{tx+10*s},{gy-190*s} L{tx+34*s},{gy-140*s}Z" fill="{col}"/>')
+        o.append(f'<rect x="{tx-10*s}" y="{gy-140*s}" width="{40*s}" height="{140*s}" fill="{col}" stroke="#3d5168" stroke-width="{3*s}"/><path d="M{tx-14*s},{gy-140*s} L{tx+10*s},{gy-190*s} L{tx+34*s},{gy-140*s}Z" fill="{GREEN_D}" stroke="#3d5168" stroke-width="{3*s}"/>'
+                 f'<path d="M{tx-12*s},{gy-142*s} L{tx+10*s},{gy-170*s} L{tx+32*s},{gy-142*s}" fill="none" stroke="#ffffff" stroke-width="{5*s}"/>')
     # Söyembikä: tiered tower, leaning
     sx_ = x + 300 * s
     tiers = [(70, 70), (56, 60), (44, 52), (32, 46), (22, 40)]
     y = gy - 60 * s
     parts = []
     for w, h in tiers:
-        parts.append(f'<rect x="{sx_-w*s/2}" y="{y-h*s}" width="{w*s}" height="{h*s}" fill="#8aa3ba"/>')
+        parts.append(f'<rect x="{sx_-w*s/2}" y="{y-h*s}" width="{w*s}" height="{h*s}" fill="#b8463a" stroke="#5a2a22" stroke-width="{3*s}"/>'
+                     f'<rect x="{sx_-w*s/2+4*s}" y="{y-h*s*0.7}" width="{w*s/4}" height="{h*s*0.4}" rx="{3*s}" fill="#fff6c8"/>')
         y -= h * s
-    parts.append(f'<path d="M{sx_-14*s},{y} L{sx_},{y-70*s} L{sx_+14*s},{y}Z" fill="#8aa3ba"/>')
+    parts.append(f'<path d="M{sx_-14*s},{y} L{sx_},{y-70*s} L{sx_+14*s},{y}Z" fill="{GREEN_D}" stroke="#5a2a22" stroke-width="{3*s}"/>')
     parts.append(f'<circle cx="{sx_}" cy="{y-76*s}" r="{6*s}" fill="{GOLD}"/>')
     o.append(f'<g transform="rotate({lean} {sx_} {gy-60*s})">{"".join(parts)}</g>')
     return "".join(o)
@@ -322,7 +326,7 @@ def setting(name, W, H, gy, seed=0):
     elif name == "lake":
         o.append(f'<rect width="{W}" height="{H}" fill="url(#skyday)"/>')
         shore = gy - H * 0.22
-        o.append(_kremlin(W * 0.45, shore, min(W, H) / 900, 5))
+        o.append(_kremlin(W * 0.45, shore, min(W, H) / 700, 5))
         o.append(f'<rect x="0" y="{shore}" width="{W}" height="{H-shore}" fill="#cfe6f5"/>')
         for k in range(10):
             yy = shore + 30 + k * 40
@@ -391,7 +395,7 @@ def setting(name, W, H, gy, seed=0):
             o.append(line(f"M{k*160},{gy} L{k*160-60},{H}", 5, "#6a3d14"))
         o.append(line(f"M0,{gy} L{W},{gy}", 10, INK))
         for _ in range(int(W * H / 1200000) + 3):
-            o.append(puff(rnd.uniform(W * 0.3, W), rnd.uniform(H * (0.42 if portrait else 0.1), gy * 0.75), rnd.uniform(70, 150), "#ffffff", rnd.uniform(0.55, 0.75)))
+            o.append(f'<g filter="url(#steamblur)">' + puff(rnd.uniform(W * 0.3, W), rnd.uniform(H * (0.42 if portrait else 0.1), gy * 0.75), rnd.uniform(110, 220), "#ffffff", rnd.uniform(0.35, 0.55)) + "</g>")
     elif name == "datacenter":
         o.append(f'<rect width="{W}" height="{H}" fill="url(#dcwall)"/>')
         rw = min(W, H) * 0.2

@@ -7,8 +7,9 @@ from xml.sax.saxutils import escape
 import characters as C
 import fonts
 import scenes
+import gags
 from alif import to_arab, to_latin
-from kit import (GREEN, GREEN_D, GOLD, GOLD_D, GOLD_L, RED, RED_D, MILK, INK, st, line, tulip,
+from kit import (puff, tiubeteika, GREEN, GREEN_D, GOLD, GOLD_D, GOLD_L, RED, RED_D, MILK, INK, st, line, tulip,
                  tulip_sprig, tamga, islimi_band, sparkles, rose, star4, svg_doc)
 
 MONTHS = {1: "гыйнвар"}
@@ -202,16 +203,90 @@ def rose_cluster(x, y, r, seed):
     return "".join(o)
 
 
-def photobomb(edge, W, H, s):
-    """The Chuvash neighbour sneaks in from an edge, below the pad, never explained."""
-    peek = C.chuvash("grin", "peek", tongue=True)
-    if edge == "left":
-        return f'<g transform="translate({-30},{H*0.84}) rotate(80) scale({s}) translate(-200,-400)">{peek}</g>'
-    if edge == "right":
-        y = H * (0.42 if W > H else 0.8)
-        return f'<g transform="translate({W+30},{y}) rotate(-80) scale({s}) translate(-200,-400)">{peek}</g>'
-    # bottom: rises from the bottom edge
-    return f'<g transform="translate({W*0.5},{H+60}) rotate(-8) scale({s}) translate(-200,-400)">{peek}</g>'
+def photobomb(mode, W, H, s, pad_box=None):
+    """The Chuvash neighbour sneaks into the picture without explanation."""
+    man = C.chuvash_man("derp", "peek")
+    if mode == "top":
+        # hangs upside down from the top edge
+        return f'<g transform="translate({W*0.83},{150*s}) rotate(180) scale({s}) translate(-200,-120)">{man}</g>'
+    if mode == "left":
+        return f'<g transform="translate({-120*s},{H*0.62}) rotate(90) scale({s}) translate(-200,-330)">{man}</g>'
+    if mode == "right":
+        return f'<g transform="translate({W+120*s},{H*0.55}) rotate(-90) scale({s}) translate(-200,-330)">{man}</g>'
+    if mode == "sheet" and pad_box:
+        # the khushpu neighbour leans out from behind the calendar sheet
+        x, y, w, h = pad_box
+        woman = C.chuvash("grin", "peek", tongue=True)
+        return f'<g transform="translate({x+w+40*s},{y+h*0.3}) rotate(-25) scale({s}) translate(-200,-120)">{woman}</g>'
+    return ""
+
+
+def wordart(cx, y, text, size, width, tr):
+    """WhatsApp-greeting-card 3D WordArt: extruded, outlined, gradient, shadowed, glittering."""
+    lines, size = fit(text, width, size, 2, k=0.48)
+    o = []
+    for i, ln in enumerate(lines):
+        ty = y + size * 0.85 + i * size * 1.02
+        t = escape(ln)
+        base = f'x="{cx}" font-family="{F_SCRIPT}" font-size="{size:.0f}" text-anchor="middle"'
+        o.append(f'<text {base} y="{ty+size*0.12:.0f}" fill="#000" opacity="0.35" filter="url(#wablur)">{t}</text>')
+        for k in range(14, 0, -1):
+            o.append(f'<text x="{cx+k*size*0.006:.1f}" y="{ty+k*size*0.008:.1f}" font-family="{F_SCRIPT}" font-size="{size:.0f}" text-anchor="middle" fill="#7a0f45" stroke="#4a0828" stroke-width="{size*0.02:.1f}">{t}</text>')
+        o.append(f'<text {base} y="{ty:.0f}" fill="url(#cardtext)" stroke="#ffffff" stroke-width="{size*0.07:.1f}" paint-order="stroke fill">{t}</text>')
+        o.append(f'<text {base} y="{ty:.0f}" fill="url(#wagloss)">{t}</text>')
+        o.append(f'<text {base} y="{ty:.0f}" fill="none" stroke="{GOLD_D}" stroke-width="{size*0.012:.1f}">{t}</text>')
+    yb = y + size * 1.02 * len(lines) + size * 0.25
+    o.append(f'<text x="{cx}" y="{yb:.0f}" font-family="{F_RU}" font-style="italic" font-weight="bold" font-size="{size*0.3:.0f}" text-anchor="middle" fill="#7a1d4a" stroke="#ffffff" stroke-width="{size*0.05:.1f}" paint-order="stroke fill">{escape(tr)}</text>')
+    return "".join(o), yb
+
+
+def lens_flare(x, y, r):
+    o = [f'<circle cx="{x}" cy="{y}" r="{r*2.4}" fill="url(#flare)"/>']
+    o.append(f'<path d="M{x-r*3},{y} L{x+r*3},{y} M{x},{y-r*3} L{x},{y+r*3}" stroke="#ffffff" stroke-width="{r*0.08}" opacity="0.9"/>')
+    o.append(f'<path d="M{x-r*1.6},{y-r*1.6} L{x+r*1.6},{y+r*1.6} M{x-r*1.6},{y+r*1.6} L{x+r*1.6},{y-r*1.6}" stroke="#ffffff" stroke-width="{r*0.05}" opacity="0.7"/>')
+    for k, (dx, rr, col) in enumerate(((1.0, 0.35, "#ffd1f0"), (2.2, 0.2, "#c8f0ff"), (3.4, 0.5, "#fff3b0"))):
+        o.append(f'<circle cx="{x-r*dx*2}" cy="{y+r*dx*1.2}" r="{r*rr}" fill="{col}" opacity="0.35"/>')
+    return "".join(o)
+
+
+def gold_frame(W, H, t):
+    o = [f'<rect x="{t/2}" y="{t/2}" width="{W-t}" height="{H-t}" fill="none" stroke="url(#goldtext)" stroke-width="{t}"/>',
+         f'<rect x="{t*0.18}" y="{t*0.18}" width="{W-t*0.36}" height="{H-t*0.36}" fill="none" stroke="#7a4a00" stroke-width="{t*0.06}"/>',
+         f'<rect x="{t*0.95}" y="{t*0.95}" width="{W-t*1.9}" height="{H-t*1.9}" fill="none" stroke="#fff3a0" stroke-width="{t*0.08}" stroke-dasharray="{t*0.2} {t*0.14}"/>']
+    for (cx, cy) in ((t, t), (W - t, t), (t, H - t), (W - t, H - t)):
+        o.append(rose(cx, cy, t * 1.1) + star4(cx + t * 0.9, cy - t * 0.3, t * 0.4, "#ffffff"))
+    return "".join(o)
+
+
+def card_extras(W, H, seed, s, _unused=None):
+    """Doves, roses, kitten and puppy in tiubeteikas, flares and glitter."""
+    o = [lens_flare(W * 0.9, H * 0.12, 90 * s), lens_flare(W * 0.55, H * 0.06, 50 * s)]
+    o.append(C.dove(W * 0.62, H * 0.2, 1.4 * s) + C.dove(W * 0.86, H * 0.32, 1.1 * s, flip_=True))
+    o.append(rose_cluster(W * 0.97, H * 0.55, 60 * s, seed) + rose_cluster(W * 0.04, H * 0.97, 60 * s, seed + 3))
+    o.append(sparkles(int(110 * s), (0, 0, W, H), seed, ("#ffffff", GOLD_L, "#ffb3d9", "#c8f0ff"), 6 * s, 30 * s))
+    return "".join(o)
+
+
+def pets(kp):
+    kx, ky, ks = kp
+    o = []
+    o.append(f'<g transform="translate({kx-200*ks},{ky-390*ks}) scale({ks})">{C.kitten("joy")}{tiubeteika(200, 112, 120, GREEN_D, tilt=-10)}</g>')
+    o.append(f'<g transform="translate({kx+170*ks},{ky-390*ks}) scale({ks})">{C.puppy("joy")}</g>')
+    return "".join(o)
+
+
+EXTRA_DEFS = (
+    '<linearGradient id="wagloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>'
+    '<stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>'
+    '<radialGradient id="flare"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="0.25" stop-color="#fff6c8" stop-opacity="0.7"/>'
+    '<stop offset="1" stop-color="#ffd1f0" stop-opacity="0"/></radialGradient>'
+    '<filter id="wablur" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>'
+)
+
+
+def _stage(day, x0, gy, s):
+    key = day["scene"].split("|")[0]
+    return f'<g transform="translate({x0:.0f},{gy - 950*s:.0f}) scale({s:.4f})">{gags.stage(key, day)}</g>'
 
 
 # ---------------------------------------------------------------------------
@@ -222,40 +297,60 @@ def sheet(day, fmt):
     d = datetime.date.fromisoformat(day["date"])
     card = day["register"] == "card"
     seed = d.toordinal()
+    setting_name = day["scene"].split("|")[1] if "|" in day["scene"] else "village"
+    pb = day.get("photobomb", "")
+    body = []
     if fmt == "desktop":
         W, H = 3840, 2160
         gy = 1930
-        bg, heroes = scenes.compose(day["scene"], W, H, gy, (1400, 3250), seed, unit=2.9)
-        body = [bg]
+        body.append(scenes.setting(setting_name, W, H, gy, seed))
         if card:
             body.append(f'<rect width="{W}" height="{H}" fill="url(#cardglow)"/>')
-        body.append(heroes)
-        body.append(pad(250, 230, 960, day, d, card, False if card else "plain",
-                        extra="kitten" if card else "tea", min_h=1300)[0])
+            body.append(card_extras(W, H, seed, 1.6, None))
+        pw, px, py = 900, 130, 170
+        p_svg, p_h = pad(px, py, pw, day, d, card, False if card else "plain", num=0.5, extra="tea")
+        if pb == "sheet":
+            body.append(photobomb("sheet", W, H, 1.3, (px, py, pw, p_h)))
+        body.append(p_svg)
         if card:
-            t, yb = card_blessing(2330, 300, day["blessing_tt"], 190, 1700)
+            t, yb = wordart(2420, 70, day["blessing_tt"], 230, 2500, day["blessing_ru"])
+            body.append(pets((1250, 1960, 0.55)))
+            s = min(1.5, (gy - yb - 30) / 950)
+            body.append(_stage(day, 1150 + (2650 - 1600 * s) / 2, gy, s))
             body.append(t)
-            body.append(f'<text x="2300" y="{yb+20}" font-family="{F_RU}" font-style="italic" font-size="58" text-anchor="middle" fill="#7a1d4a" stroke="#ffffff" stroke-width="8" paint-order="stroke fill">{escape(day["blessing_ru"])}</text>')
-            body.append(rose_cluster(3480, 200, 70, seed) + rose_cluster(1450, 1960, 80, seed + 1))
-            body.append(sparkles(90, (1300, 60, 3500, 1300), seed, ("#ffffff", GOLD_L, "#ffb3d9"), 8, 34))
-        if day.get("photobomb"):
-            body.append(photobomb(day["photobomb"], W, H, 1.6))
+            body.append(gold_frame(W, H, 46))
+        else:
+            body.append(_stage(day, 1130, gy, 1.68))
+        if pb in ("top", "left", "right"):
+            body.append(photobomb(pb, W, H, 1.5))
     else:
         W, H = 1290, 2796
         gy = 2600
-        p_svg, p_h = pad(215, 1010, 860, day, d, card, "script" if card else "plain", num=0.36)
-        n = len(scenes.parse_scene(day["scene"])[0])
-        avail = gy - (1010 + p_h + 40)
-        unit = min(avail / 400 / 1.0, {1: 1.9, 2: 1.45}.get(n, 1.08))
-        bg, heroes = scenes.compose(day["scene"], W, H, gy, (30, 1260), seed, unit=unit)
-        body = [bg]
+        body.append(scenes.setting(setting_name, W, H, gy, seed))
         if card:
             body.append(f'<rect width="{W}" height="{H}" fill="url(#cardglow)"/>')
+            body.append(card_extras(W, H, seed, 0.7, None))
+        pw, px, py = 640, 70, 960
+        p_svg, p_h = pad(px, py, pw, day, d, card, False, num=0.42)
+        if pb == "sheet":
+            body.append(photobomb("sheet", W, H, 0.8, (px, py, pw, p_h)))
         body.append(p_svg)
-        body.append(heroes)
         if card:
-            body.append(sparkles(40, (40, 960, 1250, 2300), seed, ("#ffffff", GOLD_L, "#ffb3d9"), 8, 26))
-            body.append(rose_cluster(1080, 1010, 46, seed))
-        if day.get("photobomb"):
-            body.append(photobomb(day["photobomb"], W, H, 1.0))
-    return svg_doc(W, H, "".join(body), scenes.DEFS + CARD_DEFS)
+            t, yb = wordart(1000, py - 30, day["blessing_tt"], 120, 520, day["blessing_ru"])
+            body.append(pets((1000, py + p_h + 10, 0.32)))
+            body.append(t)
+        else:
+            bl, bs = fit(day["blessing_tt"], 500, 62, 3, k=0.52)
+            body.append(tlines(1000, py + 140, bl, bs, GREEN_D, F_BODY, extra=f'stroke="{MILK}" stroke-width="10" paint-order="stroke fill"'))
+            rl, rs = fit(day["blessing_ru"], 500, 36, 3, k=0.5)
+            body.append(tlines(1000, py + 140 + bs * 1.18 * len(bl) + 20, rl, rs, "#4a3a2a", F_RU, "normal", style="italic",
+                               extra=f'stroke="{MILK}" stroke-width="8" paint-order="stroke fill"'))
+        s = 1290 / 1600 * 1.02
+        top = py + p_h + 30
+        s = min(s, (gy - top) / 950)
+        body.append(_stage(day, (W - 1600 * s) / 2, gy, s))
+        if card:
+            body.append(gold_frame(W, H, 26))
+        if pb in ("top", "left", "right"):
+            body.append(photobomb(pb, W, H, 0.9))
+    return svg_doc(W, H, "".join(body), scenes.DEFS + CARD_DEFS + EXTRA_DEFS)

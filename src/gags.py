@@ -506,10 +506,10 @@ def g_newyear_sled(v):
 
 
 def g_katyk_bath(v):
-    o = [bathtub(260, 950, 980)]
-    o.append(A(C.zilant("dizzy", chest=False), 760, 900, 1.55, rot=-14))
-    o.append(f'<path d="M280,560 Q760,470 1220,560 L1220,600 L280,600Z" fill="#fffdf6" stroke="{INK}" stroke-width="6"/>')
-    o.append(f'<path d="M640,300 Q760,250 880,310 Q860,360 760,350 Q660,360 640,300Z" {st("#7fd3ff")}/>' + line("M680,310 l14,14 M760,300 l14,14 M830,310 l14,14", 5, "#fff"))
+    o = [A(C.zilant("dizzy", chest=False), 760, 680, 1.6, rot=-14)]
+    o.append(bathtub(260, 950, 980))
+    o.append(f'<path d="M300,548 Q420,520 520,548 T760,548 T1000,548 T1200,548 L1200,580 L300,580Z" fill="#fffdf6"/>')
+    o.append(f'<path d="M660,330 Q770,280 880,340 Q860,390 770,380 Q680,390 660,330Z" {st("#7fd3ff")}/>' + line("M700,340 l14,14 M770,330 l14,14 M830,340 l14,14", 5, "#fff"))
     o.append(duck_pie(420, 540, 1.2))
     o.append(A(C.kuzak(("joy", "joy", "wink"), "up"), 420, 520, 0.4))
     o.append(A(C.abi("joy", "pour"), 1400, 950, 1.25))
@@ -669,8 +669,6 @@ def g_kystybyi(v):
     o.append(A(C.kuzak(("smug", "happy", "smug"), "rest"), 1320, 950, 0.75))
     o.append(f'<path d="M1240,950 Q1220,740 1320,680 Q1420,700 1410,950Z" {st("#f0c27a")}/>')
     o.append(line("M1040,800 Q1140,760 1240,800", 10, INK) + line("M1040,800 Q1140,760 1240,800", 5, GOLD_L))
-    if v.get("photobomb") == "top":
-        o.append(f'<g transform="translate(1480,-70) rotate(180) scale(0.7) translate(-200,-200)">{C.chuvash_man("derp", "peek")}</g>')
     o.append(bubble(380, 200, "Җылы булсын!", (420, 420), 54, tr="Чтобы было тепло!"))
     return "".join(o)
 
