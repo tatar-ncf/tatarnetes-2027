@@ -12,7 +12,7 @@ from alif import to_arab, to_latin
 from kit import (puff, tiubeteika, GREEN, GREEN_D, GOLD, GOLD_D, GOLD_L, RED, RED_D, MILK, INK, st, line, tulip,
                  tulip_sprig, tamga, islimi_band, sparkles, rose, star4, svg_doc)
 
-MONTHS = {1: "гыйнвар"}
+MONTHS = {1: "гыйнвар", 2: "февраль"}
 WEEKDAYS = ["дүшәмбе", "сишәмбе", "чәршәмбе", "пәнҗешәмбе", "җомга", "шимбә", "якшәмбе"]
 
 F_HEAD = fonts.HEAD

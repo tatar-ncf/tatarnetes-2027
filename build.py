@@ -118,19 +118,25 @@ def load_days(month="2027-01"):
         return list(csv.DictReader(f, delimiter="\t"))
 
 
+MONTH_DIRS = {"2027-01": "january", "2027-02": "february"}
+
+
 def _render_day(day):
     out = []
+    folder = MONTH_DIRS[day["date"][:7]]
     for fmt, size in (("desktop", ("-w", "3840")), ("phone", ("-w", "1290"))):
-        svg = os.path.join(OUT, "january", fmt, "svg", f"{day['date']}.svg")
-        png = os.path.join(OUT, "january", fmt, f"{day['date']}.png")
+        svg = os.path.join(OUT, folder, fmt, "svg", f"{day['date']}.svg")
+        png = os.path.join(OUT, folder, fmt, f"{day['date']}.png")
         write(svg, wallpaper.sheet(day, fmt))
         run("rsvg-convert", *size, svg, "-o", png)
         out.append(png)
     return out
 
 
-def january(only=None):
-    days = load_days()
+def month(key, only=None):
+    """Render one month of wallpapers and its contact sheet out/preview-<month>.png."""
+    folder = MONTH_DIRS[key]
+    days = load_days(key)
     if only:
         days = [d for d in days if int(d["date"][-2:]) in only]
     with ThreadPoolExecutor(JOBS) as ex:
@@ -139,16 +145,26 @@ def january(only=None):
         return
     tmp = os.path.join(OUT, ".tmp")
     os.makedirs(tmp, exist_ok=True)
-    desk = sorted(os.path.join(OUT, "january", "desktop", f) for f in os.listdir(os.path.join(OUT, "january", "desktop")) if f.endswith(".png"))
-    phone = sorted(os.path.join(OUT, "january", "phone", f) for f in os.listdir(os.path.join(OUT, "january", "phone")) if f.endswith(".png"))
-    a = os.path.join(tmp, "jan-desktop.png")
-    b = os.path.join(tmp, "jan-phone.png")
-    run("magick", "montage", "-font", FONT, "-pointsize", "22", "-fill", "#ffffff", "-label", "%t", *desk, "-tile", "6x",
-        "-geometry", "480x270+8+8", "-background", "#20302a", "-fill", "#ffffff", a)
-    run("magick", "montage", "-font", FONT, "-pointsize", "16", "-fill", "#ffffff", "-label", "%t", *phone, "-tile", "16x",
-        "-geometry", "180x390+6+6", "-background", "#20302a", "-fill", "#ffffff", b)
+    pngs = {}
+    for fmt in ("desktop", "phone"):
+        d = os.path.join(OUT, folder, fmt)
+        pngs[fmt] = sorted(os.path.join(d, f"{x['date']}.png") for x in load_days(key))
+    a = os.path.join(tmp, f"{folder}-desktop.png")
+    b = os.path.join(tmp, f"{folder}-phone.png")
+    run("magick", "montage", "-font", FONT, "-pointsize", "22", "-fill", "#ffffff", "-label", "%t", *pngs["desktop"], "-tile", "6x",
+        "-geometry", "480x270+8+8", "-background", "#20302a", a)
+    run("magick", "montage", "-font", FONT, "-pointsize", "16", "-fill", "#ffffff", "-label", "%t", *pngs["phone"], "-tile", "16x",
+        "-geometry", "180x390+6+6", "-background", "#20302a", b)
     run("magick", a, b, "-background", "#20302a", "-gravity", "center", "-append", "-depth", "8",
-        os.path.join(OUT, "preview-january.png"))
+        os.path.join(OUT, f"preview-{folder}.png"))
+
+
+def january(only=None):
+    month("2027-01", only)
+
+
+def february(only=None):
+    month("2027-02", only)
 
 
 TATAR = set("әөүҗңһӘӨҮҖҢҺ")
@@ -184,12 +200,12 @@ def phrases():
         seen[tt] = len(rows)
         rows.append([tt, ru, where, notes.get(tt, "")])
 
-    days = load_days()
+    days = load_days("2027-01") + load_days("2027-02")
     key2date = {d["scene"].split("|")[0]: d["date"] for d in days}
     for d in days:
         add(d["blessing_tt"], d["blessing_ru"], f"обои {d['date']}, пожелание")
         add(d["holiday_tt"], d["holiday_ru"], f"обои {d['date']}, праздник")
-    gsrc = open(os.path.join(ROOT, "src", "gags.py"), encoding="utf-8").read()
+    gsrc = "".join(open(os.path.join(ROOT, "src", f), encoding="utf-8").read() for f in ("gags.py", "gags_feb.py"))
     for m in re.finditer(r"^def g_(\w+)\(v\):(.*?)(?=^def |\Z)", gsrc, re.S | re.M):
         key, body = m.group(1), m.group(2)
         for b in re.finditer(r'bubble\([^"]*"([^"]+)"(.*?)\)\)', body):
@@ -226,12 +242,13 @@ def phrases():
 
 
 def main(argv):
-    parts = argv[:1] or ["characters", "stickers", "january", "phrases"]
-    if parts[0] == "january" and len(argv) > 1:
-        january({int(x) for x in argv[1:]})
+    parts = argv[:1] or ["characters", "stickers", "january", "february", "phrases"]
+    if parts[0] in ("january", "february") and len(argv) > 1:
+        {"january": january, "february": february}[parts[0]]({int(x) for x in argv[1:]})
         return
     for p in parts:
-        {"characters": characters, "stickers": stickers, "january": january, "phrases": phrases}[p]()
+        {"characters": characters, "stickers": stickers, "january": january, "february": february,
+         "phrases": phrases}[p]()
 
 
 if __name__ == "__main__":

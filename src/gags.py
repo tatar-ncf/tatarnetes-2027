@@ -308,13 +308,13 @@ def scorecard(x, y, txt, col=MILK):
             + f'<text x="{x}" y="{y-86}" font-family="{fonts.HEAD}" font-weight="bold" font-size="64" text-anchor="middle" fill="{INK}">{escape(txt)}</text>')
 
 
-def flying_sheet(x, y, s=1.0, rot=-12):
+def flying_sheet(x, y, s=1.0, rot=-12, month="ГЫЙНВАР", num="31"):
     b = (f'<path d="M-60,-40 Q-140,-120 -170,-60 Q-120,-60 -110,-20 Z" {st("#ffffff", 5)}/>'
          f'<path d="M60,-40 Q140,-120 170,-60 Q120,-60 110,-20 Z" {st("#ffffff", 5)}/>'
          f'<rect x="-70" y="-80" width="140" height="170" rx="6" {st(MILK, 6)}/>'
          f'<rect x="-60" y="-70" width="120" height="30" rx="4" fill="{GREEN_D}"/>'
-         f'<text x="0" y="-48" font-family="{fonts.HEAD}" font-weight="bold" font-size="22" text-anchor="middle" fill="{GOLD_L}">ГЫЙНВАР</text>'
-         f'<text x="0" y="50" font-family="{fonts.HEAD}" font-weight="bold" font-size="90" text-anchor="middle" fill="{RED}">31</text>')
+         f'<text x="0" y="-48" font-family="{fonts.HEAD}" font-weight="bold" font-size="22" text-anchor="middle" fill="{GOLD_L}">{month}</text>'
+         f'<text x="0" y="50" font-family="{fonts.HEAD}" font-weight="bold" font-size="90" text-anchor="middle" fill="{RED}">{num}</text>')
     return f'<g transform="translate({x},{y}) rotate({rot}) scale({s})">{b}</g>'
 
 
@@ -915,6 +915,9 @@ def g_bye_january(v):
 
 
 GAGS = {name[2:]: fn for name, fn in globals().items() if name.startswith("g_")}
+
+from gags_feb import FEB  # noqa: E402  (February gags reuse the helpers above)
+GAGS.update(FEB)
 
 
 def stage(key, v=None):
