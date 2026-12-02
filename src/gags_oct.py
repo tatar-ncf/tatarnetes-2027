@@ -163,10 +163,13 @@ def g_oct_digest(v):
 
 
 def g_oct_dry_run(v):
-    o = _abi(320) + _pod(810,rot=-20) + _tri(1290,rot=18)
-    o += _goose(780,780,1.5,0,'dry-run') + _sack(1100,950,'0') + _rope('M470,710 L700,680 L1120,710')
-    o += _pillow(1050,650,1.2,25) + _impact(1130,740) + C.piala(1230,430,2)
-    return o + _flurry(800,430,20,16) + _say('Сак бул!', 'Осторожно!')
+    o = _bench(510,800,750) + _goose(780,790,2.05,0,'dry-run')
+    o += _abi(440,940,pose='pin',rot=15) + _ground_pod(1200,600,'hold',-25)
+    o += _tri(1330,940,rot=25) + _pillow(1100,720,1.25,-25)
+    o += _rope('M570,660 Q730,400 1000,560') + _sack(1080,950,'0',1.35)
+    o += line('M920,510 l55,40 -20,30 65,30',9) + _impact(1080,590)
+    o += _flurry(1000,430,42,16) + C.piala(1370,380,2) + speed(1160,600,150)
+    return o + _say('Сак бул!','Осторожно!',470,(500,560))
 
 
 def g_oct_race(v):
@@ -240,10 +243,15 @@ def g_oct_namespace(v):
 
 
 def g_oct_mark_sweep(v):
-    o = _abi(310,pose='venik') + _pod(800,rot=-20) + _dragon(1290,rot=18)
-    o += _goose(730,780,1.45,0,'mark') + _sack(1100,950,'sweep') + _rope('M470,630 L700,700 L1120,720')
-    o += _tile(930,460,'✓',18) + C.chakchak(1130,920,2.5) + _impact(1100,710)
-    return o + _flurry(800,420,26,27) + _say('Әйдә!', 'Вперёд!')
+    o = rack(690,950,300,680,seed=1028)
+    o += _goose(810,540,1.8,-12,'mark') + _tile(1050,290,'GC',15)
+    o += _abi(460,940,pose='venik',rot=15) + _ground_pod(690,750,'hold',-28)
+    o += _sack(1000,950,'sweep',2.15,-10)
+    o += _rope('M570,620 L780,430 L1120,660')
+    o += _dragon(1320,680,rot=55) + C.chakchak(1320,940,3.3)
+    o += C.venik_bundle(530,560,1.4) + _impact(1190,710)
+    o += _flurry(940,450,34,27) + speed(1270,790,100,140)
+    return o + _say('Әйдә!','Вперёд!',460,(500,560))
 
 
 def g_oct_restore(v):

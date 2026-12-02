@@ -10,18 +10,6 @@ def _pie(x=800, y=950, s=5.5, tag='v1'):
     return C.balesh(x,y,s) + label(x,y-70,tag,38,MILK)
 
 
-def _saw(x=800,y=680,rot=0):
-    # Walk the toothed lower edge from right to left, without self-intersection.
-    teeth = ' '.join(f'L{a-14},62 L{a-28},40' for a in range(280,-280,-28))
-    return (f'<g transform="translate({x},{y}) rotate({rot})"><path d="M-300,-20 L300,-20 L300,40 L280,40 {teeth} L-300,40Z" {st(SILVER,6)}/>'
-            + line('M-300,10 L-355,10 M300,10 L355,10',12,INK)
-            + line('M-355,-20 L-355,65 M355,-20 L355,65',24,WOOD) + '</g>')
-
-
-def _honey(path):
-    return _hose(path,'#eca52a')
-
-
 def _crumbs(x,y,n=9):
     return ''.join(f'<g transform="translate({x+(k*67)%260},{y+(k*43)%140}) rotate({k*31})"><rect x="-15" y="-9" width="30" height="18" rx="8" {st(GOLD_L,3)}/></g>' for k in range(n))
 
@@ -30,230 +18,345 @@ def _tray(x,y,s=2,tag='v2'):
     return C.chakchak(x,y,s) + label(x,y+42,tag,30)
 
 
-def _board():
-    return f'<rect x="430" y="890" width="740" height="58" rx="22" {st(WOOD,7)}/>'
+# Small drawing primitives; each day below has its own staging.
+from gags import drops
+from kit import steam, tiubeteika, face
+import math
 
 
-def g_aug_saw(v):
-    return (_pod(800,690,1.15,18,'hold') + _abi(290,950,1.25,-12,'push') + _dragon(1310,950,1.25,15)
-            + _board() + _pie(800,890,5.5) + _saw(800,650,-8) + _tray(1110,920,1.6)
-            + burst(880,700,70) + _crumbs(920,380) + speed(510,650,180,120)
-            + _say('Тарт!', 'Тяни!'))
+def _path(d, fill, w=6):
+    return f'<path d="{d}" {st(fill,w)}/>'
 
 
-def g_aug_honey_mesh(v):
-    return (_pod(330,950,1.3,-18,'hold') + _abi(1280,950,1.25,18,'push') + _tri(800,700,1.2,10)
-            + _tray(520,880,2.7,'svc-a') + _tray(1080,880,2.7,'svc-b')
-            + _honey('M430,730 Q800,430 1170,730 M520,810 Q800,980 1080,810 M650,760 L950,760')
-            + burst(800,740,80,label='lock') + _crumbs(700,400) + speed(1190,820,180,100)
-            + _say('Ярдәм!', 'Помогите!'))
+def _oval(x,y,rx,ry,col):
+    return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" {st(col,5)}/>'
 
 
-def g_aug_shards(v):
-    return (_abi(300,950,1.2,-10,'pin') + _pod(800,700,1.2,15,'hold') + _tri(1300,950,1.3,20)
-            + _pie(620,940,4,'0') + _pie(1030,900,3.5,'1') + _saw(800,570,65)
-            + _honey('M730,850 Q850,650 930,810') + burst(820,780,75) + _crumbs(1020,450)
-            + _say('Бүл!', 'Раздели!'))
+def _box(x,y,w,h,col=WOOD):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" {st(col,6)}/>'
 
 
-def g_aug_conveyor(v):
-    return (_abi(300,950,1.25,-12,'push') + _pod(840,690,1.2,15,'hold') + _dragon(1300,950,1.25,15)
-            + f'<rect x="420" y="800" width="780" height="110" rx="55" {st(SILVER,8)}/>'
-            + ''.join(f'<circle cx="{x}" cy="855" r="30" {st(INK,4)}/>' for x in range(480,1160,110))
-            + _pie(590,800,3.2) + _tray(1010,800,2.5) + _saw(800,650,70)
-            + burst(1130,800,75) + _crumbs(1090,390) + speed(520,740,180,120) + _say('Әйдә!', 'Вперёд!'))
+def _talk(t,r,x=470,y=245,tail=(620,550)):
+    return bubble(x,y,t,tail,48,tr=r)
 
 
-def g_aug_strangler(v):
-    return (_dragon(300,950,1.3,-12) + _pod(800,690,1.2,15,'hold') + _abi(1300,950,1.25,15)
-            + _pie() + _tray(540,940,2) + _tray(1100,940,2)
-            + _honey('M440,740 Q800,540 1160,740 Q1180,1000 610,890 Q490,800 810,760 Q990,760 1120,710')
-            + burst(800,720,80,label='route') + _crumbs(950,430) + _say('Тарт!', 'Тяни!'))
+def _bucket(x,y,s=1,col=SILVER):
+    return (f'<g transform="translate({x},{y}) scale({s})">'
+            + line('M-65,-110 Q0,-235 65,-110',7)
+            + _path('M-80,-120 L80,-120 L60,0 L-60,0Z',col)+'</g>')
 
 
-def g_aug_canary_slice(v):
-    return (_abi(300,950,1.2,-12,'offer') + _pod(1300,950,1.2,15,'hold') + A(C.atach('shout'),800,670,1.25,rot=20)
-            + _pie(730,950,5.1,'99%') + _tray(1100,930,2,'1%') + _saw(840,700,15)
-            + _honey('M870,840 L1080,770') + burst(970,770,65) + _crumbs(1000,400)
-            + _say('Сак бул!', 'Осторожно!'))
+def _fruit(x,y,r=24,col=GOLD_L):
+    return _oval(x,y,r,r*.82,col)+line(f'M{x},{y-r*.7} l10,-18',4,GREEN)
 
 
-def g_aug_rollback(v):
-    return (_abi(300,950,1.25,-15,'push') + _pod(800,680,1.2,20,'hold') + _dragon(1300,950,1.3,18)
-            + _pie(800,950,5.5,'v1') + _tray(490,780,2) + _tray(1110,750,2)
-            + C.rolling_pin(430,650,1170,650,2) + _honey('M490,730 Q800,500 1110,700')
-            + burst(800,680,80,label='undo') + _crumbs(900,370) + speed(1100,650,0,100)
-            + _say('Тагын!', 'Опять!'))
+def _hay(x,y,s=1,rot=0):
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})">'
+            +_box(-110,-110,220,110,GOLD_L)
+            +line('M-65,-110 V0 M65,-110 V0',9,WOOD)
+            +line('M-100,-80 H100 M-100,-50 H100 M-100,-20 H100',3,GOLD)+'</g>')
 
 
-def g_aug_registry(v):
-    return (rack(650,950,300,610,seed=808) + _abi(300,950,1.25,-15,'offer') + _pod(1300,950,1.25,18,'hold')
-            + _tri(1050,640,1.05,30) + _pie(810,920,4.4,'v1') + _tray(790,490,2,'v2')
-            + _honey('M480,750 L800,650 L1150,730') + burst(960,700,80,label='413')
-            + _crumbs(1010,370) + _say('Юк!', 'Нет!'))
+def _roll(x,y,r=125):
+    return _oval(x,y,r,r,GOLD_L)+line(f'M{x},{y} c-70,-90 -130,60 -10,65 c130,0 110,-190 -20,-170',7,WOOD)
 
 
-def g_aug_timeout(v):
-    return (_sam(320,950,1.3,-12) + _pod(800,700,1.2,15,'hold') + _abi(1300,950,1.25,18)
-            + _tray(600,920,3,'svc-a') + _tray(1030,920,3,'svc-b')
-            + _honey('M480,750 Q600,450 800,770 Q1050,1030 1160,710')
-            + _jet(480,700,740,740,'#c48a52') + burst(810,770,75,label='504') + _crumbs(1010,410)
-            + _say('Тагын!', 'Ещё!'))
+def _wave(x=800,y=900,s=1):
+    return (f'<g transform="translate({x},{y}) scale({s})">'
+            +_path('M-350,35 Q-180,0 -100,-170 Q0,-400 180,-260 Q280,-130 100,-110 Q170,-240 50,-190 Q10,-30 330,35Z','#64cafa')+'</g>')
 
 
-def g_aug_sidecar(v):
-    return (_abi(310,950,1.25,-12,'push') + _dragon(800,680,1.1,15) + _pod(1300,950,1.25,20,'hold')
-            + wrap(800,950,650,320,_tray(800,900,3.5),810) + _pie(510,860,3,'v1')
-            + _honey('M440,730 Q800,550 1160,730') + burst(1050,800,75,label='OOM')
-            + _crumbs(930,400) + speed(1120,790,180,100) + _say('Тот!', 'Держи!'))
+def _slice(x,y,s=1,rot=0):
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})">'
+            +_path('M-100,0 L0,-145 L135,-15 L110,55 L-100,55Z',GOLD_L)
+            +line('M-100,0 L110,12 L135,-15 M110,12 V55',5,WOOD)
+            +tulip(0,-15,.8,RED,GOLD)+'</g>')
 
 
-def g_aug_two_phase(v):
-    return (_tri(300,950,1.25,-15) + _pod(800,690,1.2,15,'hold') + _tri(1300,950,1.25,15)
-            + _pie(550,940,3.5,'ACK') + _pie(1050,940,3.5,'NACK') + _saw(800,680,-12)
-            + _honey('M650,820 L950,820') + burst(800,820,70,label='2PC')
-            + _crumbs(920,390) + _say('Юк!', 'Нет!'))
+def _melon(x,y,s=1):
+    return (f'<g transform="translate({x},{y}) scale({s})">'
+            +_path('M-150,0 A150,150 0 0 0 150,0Z',GREEN)
+            +_path('M-130,0 A130,125 0 0 0 130,0Z',RED)
+            +''.join(_oval(a,b,5,10,INK) for a,b in [(-75,35),(-30,75),(35,80),(85,35)])+'</g>')
 
 
-def g_aug_retry(v):
-    return (_abi(300,950,1.2,-15,'offer') + _pod(800,950,1.3,15,'hold') + _dragon(1300,950,1.3,18)
-            + _tray(530,670,2,'x1') + _tray(880,460,2,'x2') + _tray(1110,780,2.5,'x4')
-            + _honey('M530,600 Q800,220 1110,700 Q950,980 600,870')
-            + burst(1010,800,75,label='429') + _crumbs(650,400) + speed(1100,570,230,100)
-            + _say('Тагын!', 'Опять!'))
+def g_aug_door(v):
+    o=_box(675,230,390,720,WOOD)+_box(720,270,300,680,'#453b43')
+    o+=_pod(480,940,1.35,-22,'hold')+_dragon(1260,920,1.3,22)
+    o+=_pie(820,900,5.7,'413')+_abi(1040,610,1.05,-20,'pin')
+    o+=line('M700,480 l-45,45 55,40 -70,70 M1050,420 l45,50 -55,70',9,INK)
+    o+=C.rolling_pin(1020,470,890,570,1.5)
+    return o+burst(740,590,70)+_crumbs(1040,380,18)+speed(510,800,180)+_talk('Сыймый!','Не влезает!',480)
 
 
-def g_aug_schema(v):
-    return (_abi(300,950,1.25,-15,'pin') + _pod(820,700,1.2,10,'hold') + _tri(1300,950,1.25,20)
-            + _pie(720,950,5.3,'v1') + f'<rect x="1000" y="690" width="180" height="260" rx="20" {st(SILVER,7)}/>'
-            + f'<path d="M1020,730 L1150,730 L1085,840Z" {st(INK,5)}/>' + _tray(1090,700,2,'v2')
-            + _saw(800,670,10) + burst(1000,750,65,label='400') + _crumbs(930,400) + _say('Юк!', 'Нет!'))
+def g_aug_potatoes(v):
+    o=_path('M350,940 Q600,800 890,940Z',WOOD)+_abi(510,940,1.4,18,'push')
+    o+=line('M580,590 L740,900',18,WOOD)+_path('M700,850 L790,850 L760,930Z',SILVER)
+    o+=_pod(1090,790,1.3,-18,'hold')+_path('M920,710 Q1070,750 1240,710 L1200,780 Q1280,960 1100,950 L980,950 Q900,900 960,780Z','#c9a46a')+label(1080,875,'queue',34)
+    o+=line('M1100,770 l-30,50 60,30 -40,60',9,INK)
+    o+=A(C.atach('shock'),1380,940,1,rot=25)
+    for k in range(13):
+        x=660+k*54;y=880-570*math.sin(k/12*math.pi)
+        o+=_fruit(x,y,29,WOOD)
+    return o+burst(1130,860,65)+speed(780,580,100)+_talk('Бәрәңге!','Картошка!',470)
 
 
-def g_aug_compaction(v):
-    return (_dragon(300,950,1.3,-15) + _abi(1300,950,1.25,15,'push') + _pod(800,650,1.15,20,'hold')
-            + _tray(800,950,4.5,'etcd') + C.rolling_pin(450,720,1150,720,3.5)
-            + _tray(500,840,1.7) + _tray(1130,870,1.7) + burst(850,780,80)
-            + _crumbs(1000,380,13) + speed(1080,750,180,140) + _say('Тарт!', 'Тяни!'))
+def g_aug_sticky(v):
+    o=_pod(440,930,1.4,-24,'hold')+_dragon(1090,770,1.2,25)+_tri(1350,940,1.1,-20)
+    o+=C.chakchak(900,850,5)+_fruit(600,570,38)
+    for y in (470,590,700):o+=_hose(f'M600,570 Q800,{y-180} 1050,{y}',GOLD)
+    o+=_hose('M980,650 Q1190,450 1350,750',GOLD)+label(870,350,'deploy 1/1',38)
+    return o+_crumbs(770,380)+speed(620,760,0)+_talk('Ябышкан!','Слиплось!',470)
 
 
-def g_aug_queue(v):
-    return (_abi(300,950,1.2,-12,'push') + _pod(800,680,1.2,15,'hold') + _sam(1300,950,1.3,20)
-            + _tray(620,950,3,'q') + _tray(650,790,2.7,'q') + _tray(680,650,2.4,'q')
-            + _tray(1060,900,2,'worker') + _honey('M690,570 Q1000,500 1160,750')
-            + burst(1050,720,80,label='OOM') + _crumbs(970,380) + _say('Тот!', 'Лови!'))
+def g_aug_hay_tower(v):
+    o=''
+    for k in range(5):o+=_hay(860-k*28,950-k*120,1.2,-k*3)
+    o+=label(850,880,'stack',32)+_pod(710,520,1.05,-15,'hold')+_dragon(1230,940,1.35,-12)+_abi(500,940,1.2,15)
+    o+=line('M1190,780 L1040,380 M1040,380 l-50,-60 M1040,380 l0,-80 M1040,380 l50,-60',11,WOOD)
+    return o+_hay(1060,380,1,25)+speed(1100,490,70)+burst(680,800,65)+_talk('Тот!','Лови!',450)
 
 
-def g_aug_scale(v):
-    return (_abi(300,950,1.2,-12,'offer') + _pod(1300,950,1.25,20,'hold') + _dragon(800,650,1.1,25)
-            + _board() + _pie(610,890,3.8,'v1') + _tray(1030,890,2.5,'HPA')
-            + _saw(800,650,55) + _honey('M690,760 Q850,950 1020,790')
-            + burst(860,720,75) + _crumbs(970,390,14) + _say('Тагын!', 'Ещё!'))
+def g_aug_dive(v):
+    o=_pod(570,950,.85,0,'up')+_pod(570,690,.85,0,'up')+_box(470,400,470,35)
+    o+=_pod(570,420,.8,0,'up')+_pod(940,620,1.35,65)+speed(900,350,270)
+    o+=_abi(1310,900,1.2,25,'offer')+_wave(970,920,1.1)+_su(680,930,1.1,-15)
+    o+=_path('M1110,860 L1450,800 L1510,940 L1170,950Z',RED)+C.piala(1280,430,2)+C.chakchak(1420,630,1.4)
+    return o+label(960,910,'data lake',30)+drops(1100,490,9,2)+_talk('Әйдә суга!','Айда в воду!',1160,240,tail=(1050,420))
 
 
-def g_aug_secret(v):
-    return (_su(310,950) + _pod(810,700,1.2,15,'hold') + _abi(1300,950,1.25,18,'push')
-            + _pie(770,950,5.2) + C.key_comb(1000,680,2.2,-30) + _tray(1100,930,2,'TLS')
-            + _honey('M460,740 Q710,490 1000,680 L1140,770') + burst(1000,680,70)
-            + _crumbs(940,390) + _say('Минеке!', 'Моё!'))
+def g_aug_vines(v):
+    o=_pie(890,940,5.5,'v1')+A(C.shurale('shock','tickle'),1030,710,1.3,rot=15)
+    for k in range(5):
+        y=850-k*125;o+=_hose(f'M650,{y+80} Q1180,{y+30} 1030,{y-65} Q690,{y-170} 670,{y-20}',GREEN)
+        o+=C.chakchak(720+k*50,y,1)
+    o+=_pod(440,940,1.3,15,'hold')+_bucket(570,670,.9)+_jet(590,620,740,870)
+    o+=_tri(1340,940,1.1,25)+line('M870,740 l-35,60 70,35 -50,65',8)
+    return o+burst(1090,800,75)+_talk('Үсә!','Растёт!',440)
 
 
-def g_aug_volume(v):
-    return (_dragon(300,950,1.3,-15) + _pod(810,560,1.2,15,'hold') + _abi(1300,950,1.25,18)
-            + C.sandyk(800,950,500,240) + _pie(800,710,4,'PVC') + _saw(800,550,-12)
-            + _tray(1110,900,2) + _honey('M800,820 L1130,760')
-            + burst(990,800,75,label='RWO') + _crumbs(1010,360) + _say('Тарт!', 'Тяни!'))
+def g_aug_seeds(v):
+    o=line('M700,950 Q850,600 780,270',26,GREEN)
+    for k in range(14):
+        a=k*math.tau/14;o+=_oval(780+130*math.cos(a),300+130*math.sin(a),50,26,GOLD)
+    o+=_oval(780,300,105,105,WOOD)+rack(1050,950,280,470,seed=807)
+    o+=_abi(450,940,1.15,-10,'offer')+_pod(790,880,1.1,12,'hold')+_dragon(1330,870,1.1,-15)
+    o+=_path('M850,950 Q1000,730 1190,660 Q1370,730 1490,950Z','#b5a48a')
+    for k in range(42):o+=_oval(910+(k*73)%500,940-(k*47)%190,12,5,INK)
+    return o+label(1190,600,'disk 100%',34)+speed(1000,560,225)+_talk('Тагын!','Ещё!',470)
 
 
-def g_aug_service_split(v):
-    # The cut removes one endpoint; every drop now hits the surviving service.
-    return (_sam(800,820,1.45) + _pod(310,950,1.3,-18,'hold')
-            + _abi(1300,950,1.25,20,'push')
-            + _tray(510,920,2.5,'a') + _tray(1120,850,3.0,'b')
-            + _honey('M620,620 Q590,690 580,790 M990,630 L1080,700')
-            + _saw(550,810,-12) + burst(580,790,65,label='503')
-            + _jet(990,640,1120,740,'#c48a52')
-            + _tray(1370,490,1.5,'b') + _crumbs(1100,530)
-            + speed(1300,550,120,120) + _say('Сак бул!', 'Осторожно!'))
+def g_aug_berries(v):
+    o=_bucket(590,940,1.7)+_bucket(1080,940,1.5)+_bucket(1250,520,1.1)
+    o+=A(C.kuzak(('stuffed','joy','shock'),'hold',body='#8852a1'),700,890,1.4,rot=-10).replace('#9fd043','#b48ac5').replace('#d8f09a','#e0b7ef')
+    o+=A(C.shurale('grin','sneak'),1080,720,1.4,rot=-15)+_tri(1350,920,1.2,30)
+    from gags_feb import long_finger
+    o+=long_finger(1050,520,550,850)+_path('M450,910 Q420,530 550,420 Q650,500 600,920Z',GREEN)
+    for k in range(28):o+=_fruit(520+(k*73)%850,350+(k*43)%560,14,'#8741a4')
+    return o+label(580,900,'cache',30)+burst(1230,710,70)+speed(1250,590,270)+_talk('Җиләк!','Ягода!',460)
 
 
-def g_aug_readonly(v):
-    return (rack(650,950,300,600,seed=820) + _abi(300,950,1.25,-15,'pin') + _pod(1300,950,1.25,18,'hold')
-            + _tri(1040,650,1.1,25) + _pie(800,940,4.5,'RO') + _saw(800,670,-15)
-            + burst(950,670,70,label='403') + _crumbs(1020,390) + C.rolling_pin(410,700,590,630,1.5)
-            + _say('Юк!', 'Нет!'))
+def g_aug_ship(v):
+    o=_wave(950,940,1.2)
+    o+='<g transform="rotate(12 850 800)">'+_path('M400,720 H1240 L1140,930 H530Z',WOOD)
+    o+=_box(500,420,190,290,SILVER)+_box(730,560,230,160,GREEN)+_box(960,560,220,160,RED)
+    o+=_pie(880,690,5.2,'oversize')+_pod(540,570,.95,0,'point')+'</g>'
+    o+=_dragon(1370,850,1.2,-25)+_hose('M1120,790 L1350,670',WOOD)+_tri(700,970,1,35)
+    return o+drops(1050,800,7,2)+speed(1300,900,160)+_talk('Батабыз!','Тонем!',490)
 
 
-def g_aug_gc(v):
-    return (_abi(300,950,1.25,-12,'venik') + _pod(800,930,1.3,15,'hold') + _dragon(1300,950,1.25,18)
-            + _tray(600,910,3,'v2') + C.kazan(1060,950,2,False) + C.venik_bundle(520,790,1.7)
-            + _crumbs(620,480,20) + _honey('M590,800 Q900,600 1110,800')
-            + burst(1070,800,80,label='GC') + speed(740,720,180,150) + _say('Кит!', 'Уходи!'))
+def g_aug_heat(v):
+    from gags import bathtub
+    o=rack(700,950,300,660,seed=810)+_sam(1160,910,1.3,18)
+    o+=_oval(1160,935,210,32,GOLD)+_pod(510,760,1.2,0,'up')+bathtub(300,950,470)
+    o+=_abi(1360,940,1.15,-15,'push')+_tri(990,520,1,20)
+    o+=_path('M1320,600 L1120,410 L1400,350Z',MILK)+_path('M940,410 L1100,230 L1200,450Z',MILK)
+    o+=_box(610,260,55,260,MILK)+line('M638,490 V310',17,RED)+label(638,230,'40°',42)
+    return o+speed(1120,540,170)+_jet(1160,720,950,940,GOLD)+_talk('Эссе!','Жарко!',440)
 
 
-def g_aug_deadlock(v):
-    return (_pod(330,950,1.3,-20,'hold') + _dragon(1280,950,1.3,20) + _abi(800,700,1.2,10,'pin')
-            + _tray(530,920,2.8,'a') + _tray(1070,920,2.8,'b')
-            + _honey('M420,730 Q820,480 1160,760 Q800,960 430,770 M570,810 L1050,800')
-            + _saw(960,680,65) + burst(800,800,75,label='lock') + _crumbs(940,390)
-            + _say('Ярдәм!', 'Помогите!'))
+def g_aug_procession(v):
+    o=''
+    for k in range(12):
+        x=430+k*78;y=950-(k%2)*35
+        o+=_pod(x,y,.9,(-35 if k>8 else -5), 'up')
+    o+=line('M390,620 L1370,550',22,WOOD)+_pie(850,610,5.8,'replicas 12')
+    o+=_tri(1380,920,1.1,50)+burst(1300,860,70)+speed(1250,740,200)
+    return o+_crumbs(1000,260,17)+_talk('Акрын!','Медленнее!',500,240)
 
 
-def g_aug_bluegreen(v):
-    return (_abi(300,950,1.25,-15,'push') + _pod(800,690,1.2,15,'hold') + _tri(1300,950,1.3,20)
-            + f'<ellipse cx="570" cy="930" rx="210" ry="40" {st("#448ccc",6)}/>'
-            + f'<ellipse cx="1050" cy="930" rx="210" ry="40" {st(GREEN,6)}/>'
-            + _pie(570,900,3.7,'v1') + _tray(1050,900,3,'v2')
-            + C.rolling_pin(450,710,1150,710,1.8) + _honey('M650,820 L940,820')
-            + burst(800,820,75,label='LB') + _crumbs(1000,380) + _say('Әйдә!', 'Вперёд!'))
+def g_aug_race(v):
+    o=_tri(450,910,1.1,-20)+_tri(1360,930,1.15,20)
+    o+=line('M470,660 Q800,160 1110,350 M1350,650 Q1200,260 1020,300',7,WOOD)
+    o+=_pod(810,640,1.2,-15,'point')+C.kazan(850,950,2.8,False)+_dragon(1100,800,1.05,25)
+    o+=_wave(550,930,.8)+_wave(1320,930,.7)+speed(650,740,180,220)
+    return o+drops(1200,450,10,2)+label(850,880,'QPS',40)+_talk('Тизрәк!','Быстрее!',510)
 
 
-def g_aug_network_policy(v):
-    fence = ''.join(line(f'M{x},640 L{x},950',12,WOOD) for x in range(640,1000,70))
-    return (_pod(310,950,1.2,-15,'hold') + _abi(1300,950,1.25,15,'push') + _dragon(810,650,1.1,25)
-            + _tray(520,930,2.8,'a') + _tray(1100,930,2.8,'b') + fence
-            + _honey('M460,750 Q780,430 1160,750') + burst(800,580,70,label='deny')
-            + _crumbs(970,400) + C.rolling_pin(450,710,640,790,1.3) + _say('Юк!', 'Нет!'))
+def g_aug_teams(v):
+    o=_abi(480,930,1.3,-12,'pin')+_pod(990,910,1.35,15,'shrug')+_tri(1340,940,1.1,-10)
+    for k,(x,y) in enumerate([(660,520),(980,450),(1250,570),(720,890)]):
+        o+=_slice(x,y,1.2,k*8-10)+line(f'M{x},{y-100} v-180',7,WOOD)+_box(x,y-280,100,65,(GREEN,RED,GOLD,SILVER)[k])+label(x+50,y-238,f'team {k+1}',21)
+    o+=_box(1460,700,100,230,MILK)+line('M1470,750 h70 M1470,790 h70 M1470,830 h70',5)
+    return o+_crumbs(780,620)+burst(1130,850,60)+_talk('Безгә команда!','Нам команду!',490,240)
 
 
-def g_aug_observability(v):
-    return (_abi(300,950,1.2,-15,'pour') + _pod(800,690,1.2,15,'hold') + _sam(1300,950,1.3,20)
-            + _pie(720,950,4.8) + _tray(1060,930,2.3,'trace') + C.katyk(510,690,2.7)
-            + _jet(510,510,800,700,MILK) + _honey('M800,750 L1150,740')
-            + burst(990,740,75,label='500') + _crumbs(970,400) + _say('Кайда?', 'Где?'))
+def g_aug_apples(v):
+    o=line('M770,950 L800,370 M800,550 L620,300 M800,450 L1020,290',40,WOOD)
+    for x,y in [(650,320),(860,270),(1030,380)]:o+=_oval(x,y,170,120,GREEN)
+    o+=_pod(680,940,1.3,-20,'hug')+_dragon(1080,800,1.1,18)+'<g transform="translate(1000,740) rotate(180)">'+tiubeteika(0,0,230,GREEN)+'</g>'
+    o+=_abi(1370,940,1.2,-15,'pour')+C.kazan(1280,950,1.7,False)+_jet(1270,820,1050,950,RED)
+    for k in range(15):o+=_fruit(620+(k*71)%650,290+(k*83)%540,25,RED)
+    return o+label(1280,895,'buffer',27)+speed(850,570,180)+_talk('Алма!','Яблоко!',470)
 
 
-def g_aug_reassemble(v):
-    # Pressing services back together squeezes the pod out through the pie lid.
-    return (_pod(810,510,1.2,24,'up')
-            + _abi(300,950,1.25,-15,'push') + _dragon(1300,950,1.3,18)
-            + _tray(800,950,4,'v2') + _pie(800,780,4.6,'v1')
-            + C.rolling_pin(450,790,1150,790,2)
-            + _honey('M530,780 Q800,980 1100,780')
-            + _tray(1120,640,1.6,'v2') + burst(800,570,75,label='OOM')
-            + _crumbs(1000,350) + speed(760,400,90,120)
-            + _say('Ай-яй!', 'Ай-ай!'))
+def g_aug_picnic(v):
+    o=_wave(880,950,.8)+_box(550,850,700,70,WOOD)+_sam(780,850,1.4,-12)
+    o+=_pod(1130,880,1.3,25,'up')+_abi(470,940,1.2,-15,'offer')
+    o+=_path('M1100,510 Q910,300 760,540 L720,470 Q960,190 1180,450Z',MILK)
+    o+=C.dove(1050,280,2)+C.dove(1370,420,1.7)+_tri(1050,600,.9,30)+_tri(1380,720,.9,-25)
+    return o+speed(1210,500,130)+C.piala(1350,840,2)+label(750,900,'LB',30)+_talk('Кит!','Уходи!',480)
 
 
-def g_aug_batch(v):
-    return (_abi(300,950,1.25,-12,'offer') + _pod(820,690,1.2,15,'hold') + _tri(1300,950,1.3,20)
-            + _board() + _pie(600,890,3.6,'Job') + _saw(800,650,40)
-            + _tray(1020,890,2.5,'x32') + _tray(1130,690,1.6,'x64')
-            + burst(1090,790,75) + _crumbs(970,380,16) + speed(1130,600,120,110) + _say('Тот!', 'Лови!'))
+def g_aug_rolling(v):
+    o=_path('M320,480 Q700,530 1500,950 H320Z','#a7b86a')+_abi(490,550,.95,-10,'push')
+    for x,y,r in [(680,570,150),(900,730,140),(1140,870,120)]:o+=_roll(x,y,r)+speed(x-80,y-100,220,110)
+    o+=_pod(1300,750,1.2,45)+_tri(1430,950,.9,35)+_tri(1000,990,.9,65)
+    return o+burst(1200,900,70)+label(760,390,'RollingUpdate',32)+_talk('Качыгыз!','Бегите!',470,240)
 
 
-def g_aug_affinity(v):
-    return (rack(650,950,300,610,seed=828) + _pod(300,950,1.25,-15,'hold') + _abi(1300,950,1.25,18,'push')
-            + _dragon(1040,640,1.1,25) + _tray(800,920,3.3,'node-a') + _tray(530,760,1.8,'pod')
-            + _honey('M440,740 Q800,480 1160,740 M810,800 L1050,650')
-            + burst(950,760,75,label='Pending') + _crumbs(1000,380) + _say('Тарт!', 'Тяни!'))
+def g_aug_tea_pipes(v):
+    o=''
+    for k in range(30):
+        x=400+(k%10)*113;y=370+(k//10)*120
+        o+=_hose(f'M820,770 Q{x},{700-k*8} {x},{y}',GOLD)
+        o+=C.chakchak(x,y,.55)
+    o+=_sam(800,940,1.7,-10)+_dragon(1260,940,1.3,-20)+_pod(470,930,1.15,15,'hold')
+    o+=line('M1150,740 L1140,620 M1300,730 L1330,580',16,GREEN)
+    o+=_jet(1140,620,1360,450,'#c28a4c')+_jet(620,680,400,500,'#c28a4c')+burst(1140,630,60)
+    return o+label(830,250,'429',42)+_talk('Чәй җитми!','Чая не хватает!',470,240)
 
 
-def g_aug_quorum(v):
-    return (_tri(300,950,1.25,-12) + _tri(1300,950,1.25,15) + _pod(810,680,1.2,15,'hold')
-            + _pie(800,950,5.5,'2/3') + _saw(800,650,0) + _tray(1110,900,1.7)
-            + _honey('M450,730 L1150,730') + burst(800,740,80,label='ACK')
-            + _crumbs(950,380) + _say('Булды!', 'Готово!'))
+def g_aug_mushrooms(v):
+    o=rack(750,950,300,670,seed=818)
+    for k in range(13):
+        x=700+(k*97)%470;y=350+(k*83)%500
+        o+=_pod(x,y,.42,0,'up')+_path(f'M{x-70},{y-130} Q{x},{y-240} {x+70},{y-130}Z',RED)
+    o+=_pod(520,930,1.3,20,'hold')+A(C.shurale('joy','tickle'),1170,920,1.3,rot=-15)+_abi(1410,940,1.1,-10,'offer')
+    o+=_bucket(620,950,1.7,WOOD)+_bucket(1180,950,1.5,WOOD)+_oval(1350,650,80,35,INK)+line('M1350,650 l100,-70',12)
+    return o+burst(1000,580,70,label='fork')+_crumbs(450,650)+_talk('Күп!','Много!',460)
+
+
+def g_aug_neighbour(v):
+    o=''.join(_box(x,560,65,390,WOOD) for x in range(780,1420,75))
+    o+=A(C.chuvash_man('grin','wave'),1150,650,1.25,rot=12)+_pod(600,940,1.4,-25,'hold')
+    o+=_abi(460,660,1.05,-15,'pin')+A(C.zilant('joy',chest=False),1400,940,.95,rot=15)
+    o+=line('M600,700 L1190,400 M1190,400 l-30,-70 M1190,400 l30,-70',14,SILVER)+_slice(940,520,1.6,20)
+    return o+speed(760,640,0)+burst(850,620,65)+label(1150,790,'namespace',30)+_talk('Безнеке!','Наше!',480,240)
+
+
+def g_aug_watermelon(v):
+    o=rack(1100,950,310,660,seed=820)+_dragon(690,900,1.5,-18)+_pod(1040,940,1.25,15,'hold')+_tri(440,940,1.1,-25)
+    o+=_melon(750,790,1.6)+_melon(480,450,1)+speed(790,470,215,220)
+    o+=_oval(1090,740,45,160,SILVER)
+    for k in range(18):o+=_oval(910+(k*67)%460,350+(k*49)%350,12,6,INK)
+    return o+burst(1260,510,85,label='IOPS')+_talk('Тәмле!','Вкусно!',470,240)
+
+
+def g_aug_sand(v):
+    o=_wave(1240,950,1.55)+_su(1310,590,1.1,-20)
+    for x,h in [(600,330),(810,590),(1010,380)]:
+        o+=_box(x-70,950-h,140,h,'#dfbd7c')
+        for dx in (-65,-10,45):o+=_box(x+dx,930-h,40,45,'#dfbd7c')
+    o+=_pod(1100,920,1.45,25,'hug')+_pod(470,940,1.1,-15,'hold')+_tri(760,950,1,15)
+    return o+_bucket(400,940)+drops(1060,480,10,2)+label(810,550,'HA',36)+_talk('Тот!','Держи!',470)
+
+
+def g_aug_bath(v):
+    o=_box(730,250,400,700,WOOD)+_box(770,290,310,650,INK)
+    for x,y,r in [(950,520,160),(730,700,160),(1110,800,150)]:o+=steam(x,y,1.8)
+    o+=_path('M1090,280 L1420,430 L1340,950 L1090,930Z',WOOD)
+    o+=_pod(560,680,1.2,-55)+_abi(920,610,1.15,35,'venik')+_dragon(1240,890,1.2,45)
+    o+=_bucket(500,940,1.3)+_bucket(1340,430,.9)+C.venik_bundle(700,350,1.5)
+    return o+burst(1090,730,75,label='Evicted')+speed(610,720,330)+_talk('Ах, эссе!','Ах, жарко!',480,240)
+
+
+def g_aug_rewrite(v):
+    o=_box(1010,370,420,32)+C.balesh(1200,370,2.3)+face(1200,310,.9,'cry',gap=18)+label(1300,345,'v1',25)+drops(1220,340,4,.9)
+    o+=_oval(910,260,65,65,MILK)+label(910,275,'03:00',27,INK,stroke=MILK)
+    o+=line('M710,800 L710,430 L850,370',14,WOOD)+_path('M790,350 L900,350 L940,440 L750,440Z',GOLD)
+    o+=_pod(800,920,1.4,12,'hold')+_abi(470,940,1.2,10,'offer')+_tri(1370,930,1.1,-20)
+    o+=_box(570,810,600,50)+C.chakchak(1010,800,2.7)+C.piala(570,680,1.4)
+    for k in range(36):o+=_fruit(610+(k*47)%560,840+(k*29)%100,11)
+    o+=_hose('M800,690 Q870,550 1000,720',GOLD)
+    return o+burst(1100,830,55,label='WIP')+_talk('Бетмәде!','Не закончили!',470)
+
+
+def g_aug_bees(v):
+    o=line('M650,230 H1180 M980,230 V360',25,WOOD)
+    for k in range(5):o+=_oval(980,380+k*45,100+k*12,35,GOLD_L)
+    o+=_oval(1000,540,35,40,INK)+_pod(620,920,1.4,-30)+A(C.zilant('shout',chest=False,fire=True),1150,940,1.3,rot=-18)+_abi(1400,900,1.1,25,'offer')
+    o+=_bucket(1300,900,1.1,GOLD)
+    for k in range(24):
+        x=500+(k*67)%700;y=350+(k*51)%390
+        o+=_oval(x-7,y-12,12,9,MILK)+_oval(x+9,y-12,12,9,MILK)+_oval(x,y,16,9,GOLD)+line(f'M{x},{y-8} v16',4)
+    return o+speed(550,770,0)+label(990,310,'cluster',32)+_talk('Ай-яй!','Ай-ай!',470)
+
+
+def g_aug_pickles(v):
+    o=_box(450,810,1000,120,SILVER)
+    for x in range(490,1420,110):o+=_oval(x,880,32,32,INK)
+    for x in (670,950,1200):
+        o+=_pod(x,790,.65,10,'up')+f'<rect x="{x-85}" y="570" width="170" height="240" rx="35" fill="#a2d9d0" fill-opacity=".35" stroke="{INK}" stroke-width="7"/>'
+    o+=_pod(490,850,1.25,20,'hold')+_abi(1370,820,1.15,-25,'push')
+    for x,y,r in [(700,350,-20),(1000,280,20),(1240,450,35)]:o+=f'<g transform="rotate({r} {x} {y})">'+_oval(x,y,95,18,GOLD)+'</g>'+speed(x,y+80,90,90)
+    return o+burst(1210,550,65)+label(930,905,'containers',35)+_talk('Яп!','Закрой!',470)
+
+
+def g_aug_bridge(v):
+    o=_wave(850,960,1)+line('M380,800 L790,830 M850,840 L1470,800',30,WOOD)
+    for x in range(430,1450,80):o+=line(f'M{x},790 l-15,70',15,WOOD)
+    o+=_dragon(870,990,1.3,0)+_box(650,650,580,70)+_oval(740,760,65,65,INK)+_oval(1150,760,65,65,INK)
+    for k in range(4):o+=_hay(930-k*24,650-k*115,1.7,k*3)
+    o+=_pod(580,760,1.1,-20,'hold')+_abi(1330,800,1.1,20,'push')
+    return o+burst(810,815,75)+label(1100,870,'capacity',36)+speed(1040,370,0)+_talk('Тот!','Держи!',470)
+
+
+def g_aug_fishing(v):
+    o=_abi(660,840,1.2,-20,'push')+_pod(890,800,1.3,-25,'hold')+_tri(1140,900,1,25)
+    o+=_path('M420,780 L1260,810 L1140,950 L540,950Z',WOOD)+_bucket(1330,900,.8)+_jet(1330,810,1460,920)
+    o+=line('M810,610 Q790,200 1130,240 Q1460,260 1450,420',9,WOOD)
+    o+='<g transform="translate(0,-160)">'+_oval(1310,570,180,90,'#688e91')+_path('M1170,550 L1060,460 L1080,650Z','#688e91')+_oval(1410,545,14,17,MILK)
+    o+=line('M1450,580 q-40,90 -110,80 M1450,580 q20,100 -40,120',5)+'</g>'+_wave(1330,950,.7)
+    return o+speed(1120,670,180)+label(740,900,'pull',36)+_talk('Тарт!','Тяни!',480)
+
+
+def g_aug_kite(v):
+    o=_slice(1040,360,1.6,-20)+_hose('M1030,410 Q1250,530 950,670',WOOD)
+    o+=_pod(900,740,1.25,-30,'hold')+_dragon(1050,920,1.2,15)+_abi(1320,950,1.15,25,'push')
+    o+=line('M840,360 q-90,80 -160,20 q-90,-70 -180,30',9,RED)+speed(900,820,90)+speed(1140,360,0)
+    o+=_bucket(480,950,1.3)+label(1060,310,'LoadBalancer',27)
+    return o+burst(1080,790,55)+_talk('Оча!','Летит!',470)
+
+
+def g_aug_flags(v):
+    o=''.join(_box(x,730,60,220,WOOD) for x in range(400,1480,70))
+    o+=line('M800,950 L900,300 M1020,950 L1000,300',18,WOOD)
+    for y in range(390,940,90):o+=line(f'M{900-(y-300)*.15},{y} H{1000+(y-300)*.03}',12,WOOD)
+    o+=_pod(920,590,1.15,18,'up')+_dragon(1190,940,1.25,-20)+_tri(520,940,1.1,15)+_tri(1430,940,.95,-15)
+    o+=_hose('M1260,880 Q1060,960 1010,800 Q990,760 1020,740',GREEN)
+    o+=line('M400,180 Q900,270 1460,180',6)
+    for k in range(7):o+=_flag(480+k*140,190+(3-abs(3-k))*10,10,.32)
+    o+=_bucket(610,950,1,GREEN)+_jet(1400,700,1240,880,RED)
+    return o+burst(900,800,65)+speed(1040,480,0)+_talk('Тотып тор!','Держи!',480)
+
+
+def g_aug_goodbye(v):
+    o=_abi(450,940,1.2,15,'push')+_dragon(1280,940,1.2,-20)
+    o+=C.sandyk(860,950,650,300)+_path('M550,650 L680,400 L1220,420 L1180,650Z',GREEN)
+    o+=_pod(780,650,1.25,15,'hold')+_wave(970,740,.7)+_melon(560,710,.9)+burst(1170,320,95,fill=GOLD)+_oval(1170,320,50,50,GOLD_L)
+    o+=flying_sheet(1070,270,.9,-20,'АВГУСТ','31')+speed(1150,600,90)+burst(1150,700,65)
+    return o+_talk('Сау бул, август!','Прощай, август!',440,200,tail=(720,410))
 
 
 def _flag(x, y, rot=0, s=1.0):
@@ -283,12 +386,5 @@ def g_aug_republic(v):
     return o + bubble(250, 240, 'Бәйрәм белән!', (260, 540), 50, tr='С праздником!')
 
 
-def g_aug_goodbye(v):
-    return (_abi(300,950,1.25,-12,'push') + _pod(800,710,1.2,15,'wave') + _dragon(1300,950,1.3,20)
-            + _pie(770,950,5.4) + _saw(800,680,-10) + _tray(1110,930,2,'v9')
-            + flying_sheet(1050,430,1.3,25,'АВГУСТ','31') + _honey('M850,760 L1070,550')
-            + burst(1000,650,65) + _crumbs(1000,330) + speed(1050,440,140,100)
-            + _say('Сау бул, август!', 'Прощай, август!',480))
 
-
-GAGS_MONTH = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith('g_')}
+GAGS_MONTH = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("g_")}

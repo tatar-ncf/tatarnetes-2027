@@ -147,10 +147,16 @@ def g_sep_secret(v):
 
 
 def g_sep_configmap(v):
-    o = _abi(330,pose='pour') + A(C.samovar('shock'),800,950,1.4) + _pod(1290,rot=22)
-    o += _book(530,620,'cm',-25,1.2) + _tile(1000,460,'v2',30) + _rope('M470,700 Q760,470 1090,750')
-    o += C.katyk(1110,770,2.4) + drops(1090,570,7,2,MILK) + _impact(1120,730)
-    return o + _say('Тагын!', 'Ещё!')
+    from gags_jul import _jet
+    o = rack(470,950,260,620,seed=915) + _bench(760,840,500)
+    o += A(C.samovar('shock',boiling=True),900,840,1.75,rot=-15)
+    o += _abi(470,640,pose='pour',rot=14) + _book(660,420,'ConfigMap',-25,1.1)
+    o += _rope('M650,440 Q760,400 830,550',MILK)
+    o += _pod(1300,660,rot=55) + _tri(1240,950,rot=-25)
+    o += _jet(1000,600,1240,430,MILK) + C.katyk(620,830,1.8)
+    o += _tile(940,280,'v2',25) + C.piala(1430,780,2)
+    o += drops(1150,370,12,2,MILK) + _impact(1190,650) + speed(1240,770,120)
+    return o + bubble(380,170,'Тагын!',(480,350),48,tr='Ещё!')
 
 
 def g_sep_pvc(v):

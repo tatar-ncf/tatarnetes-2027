@@ -200,11 +200,16 @@ def g_jul_tea_mesh(v):
 
 
 def g_jul_shadow(v):
-    return (_dragon(330,950,1.3,-12) + _pod(800,950,1.2,15,'hold') + _abi(1300,950,1.25,12)
-            + line('M790,900 L790,430',18,WOOD)
-            + '<g transform="translate(-395,-210) scale(1.5)">' + _lid(790,440,-10,'quota') + '</g>'
-            + C.rolling_pin(440,710,1160,690,1.7) + _ice(1070,500,1.1,30)
-            + burst(800,700,80) + _splash(1050) + _say('Минеке!', 'Моё!'))
+    # One hard quota: the shade cannot grow with its competing tenants.
+    o = '<path d="M620,340 L1130,340 L1380,950 L360,950Z" fill="#364953" opacity=".16"/>'
+    o += line('M900,940 L850,300',22,WOOD)
+    o += '<g transform="translate(850,320) scale(2.15)">' + _lid(0,0,-8,'') + '</g>'
+    o += _dragon(650,930,1.5,22) + _abi(1160,950,1.4,-20,'pin')
+    o += _pod(860,690,1.2,-12,'hug') + C.rolling_pin(740,690,1090,590,1.7)
+    o += label(650,310,'quota 1',32)
+    o += _ice(1040,300,1,25)+_ice(1260,480,.9,35)+_ice(1330,790,.8,50)
+    o += line('M840,610 l-35,45 50,40 -30,45',9) + burst(860,650,70)
+    return o + _splash(1210) + speed(1230,570,255,150) + _say('Минеке!','Моё!',470,(620,560))
 
 
 def g_jul_eviction(v):

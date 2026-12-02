@@ -195,11 +195,18 @@ def g_nov_priority(v):
 
 
 def g_nov_rollout(v):
-    return (_match(330, pose='offer') + _pod(750, 940, 1.3, -15) + _tri(1260, 940, 1.2, 18)
-            + _tray(790, 710, -16) + C.balesh(1120, 500, 3)
-            + C.chakchak(920, 410, 2) + _hit(1050, 650) + speed(1020, 450, 150)
-            + label(600, 490, 'v1', 44) + label(1160, 310, 'v2', 44)
-            + _say('Тот!', 'Лови!'))
+    # A wedding buffet becomes a rolling deployment with a collapsing old tier.
+    o = line('M660,930 V440 M1060,930 V440',24,WOOD)
+    for y,w in ((850,650),(630,530),(410,400)):
+        o += f'<rect x="{860-w/2}" y="{y}" width="{w}" height="35" rx="15" {st(MILK)}/>'
+        o += tulip(860,y+20,1.2,RED,GOLD)
+    o += _match(440,940,15,'offer') + _pod(790,940,1.35,-25) + _tri(1310,900,1.35,30)
+    o += _tray(750,800,-30) + C.balesh(1070,430,3.6)
+    o += C.chakchak(1140,610,1.8) + C.piala(1410,490,2)
+    o += _hit(1050,650) + speed(1120,470,160,180)
+    o += label(670,600,'v1',40) + label(1070,235,'v2',40)
+    o += _ribbon('M500,330 Q860,230 1330,350')
+    return o + _say('Тот!','Лови!',450,(490,550))
 
 
 def g_nov_timeout(v):
