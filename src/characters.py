@@ -195,7 +195,8 @@ def kuzak(expr=("happy", "joy", "happy"), arms="rest", hat=GREEN_D, stuffed=Fals
         o.append(f'<circle cx="80" cy="150" r="9" fill="{GOLD}" stroke="{INK}" stroke-width="3"/>'
                  f'<circle cx="324" cy="132" r="7" fill="{GOLD}" stroke="{INK}" stroke-width="3"/>')
     o.append(hands)
-    o.append(tiubeteika(200, 106, 150, hat, tilt=-6))
+    if hat:
+        o.append(tiubeteika(200, 106, 150, hat, tilt=-6))
     return "".join(o)
 
 
@@ -898,7 +899,7 @@ def felt_hat(cx, yb, w, tilt=0):
     return f'<g transform="rotate({tilt} {cx} {yb})">{o}</g>' if tilt else o
 
 
-def chuvash_man(expr="derp", pose="wave"):
+def chuvash_man(expr="derp", pose="wave", hat=True):
     """pose: wave | peek (head + shoulders, body runs off the box) | sit."""
     o = []
     if pose in ("wave", "sit"):
@@ -938,7 +939,8 @@ def chuvash_man(expr="derp", pose="wave"):
     o.append(f'<path d="M140,110 q-4,20 4,34 M260,110 q4,20 -4,34" fill="none" stroke="#5a3a20" stroke-width="10" stroke-linecap="round"/>')
     o.append(face(200, 138, 1.35, expr, gap=23, mdy=12))
     o.append(f'<ellipse cx="200" cy="152" rx="13" ry="10" {st(SKIN_S, 4)}/>')
-    o.append(felt_hat(200, 92, 150, -8))
+    if hat:
+        o.append(felt_hat(200, 92, 150, -8))
     return "".join(o)
 
 

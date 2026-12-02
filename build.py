@@ -5,7 +5,9 @@
     python3 build.py stickers        # one part: characters | stickers | january
     python3 build.py january 1 2 31  # only these days
 
-Needs rsvg-convert, magick (ImageMagick 7) and cwebp on PATH.
+Needs rsvg-convert, magick (ImageMagick 7) and cwebp on PATH, and the
+Python packages from requirements.txt (the script re-runs itself under
+.venv/bin/python when they are missing).
 """
 
 import csv
@@ -17,10 +19,21 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
+try:
+    import numpy  # noqa: F401
+except ImportError:
+    venv = os.path.join(ROOT, ".venv", "bin", "python")
+    if os.path.exists(venv) and sys.executable != venv:
+        os.execv(venv, [venv, *sys.argv])
+    raise SystemExit("missing Python packages: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt")
+
+from PIL import Image  # noqa: E402
+
 import characters as C  # noqa: E402
 import kit  # noqa: E402
 import stickers as S  # noqa: E402
 import wallpaper  # noqa: E402
+import diecut  # noqa: E402
 
 OUT = os.path.join(ROOT, "out")
 import fonts  # noqa: E402
@@ -49,33 +62,53 @@ def characters():
         "-tile", "5x", "-geometry", "300x300+10+10", "-background", "#eef3e6", os.path.join(OUT, "preview-characters.png"))
 
 
-def outline(raw, out, r=9):
-    """White sticker outline: dilate the alpha, paint it white, put the art on top."""
-    run("magick", raw, "(", "+clone", "-channel", "A", "-morphology", "Dilate", f"Disk:{r}", "+channel",
-        "-fill", "white", "-colorize", "100", ")", "+swap", "-background", "none", "-compose", "over",
-        "-composite", "-gravity", "center", "-extent", "512x512", out)
+def _sticker(i):
+    name, title, svg = S.sticker_svg(i, diecut.MARGIN)
+    d = os.path.join(OUT, "stickers")
+    tmp = os.path.join(OUT, ".tmp")
+    write(os.path.join(d, "svg", f"{name}.svg"), svg)
+    raw = os.path.join(tmp, f"{name}-raw.png")
+    px = str(round(diecut.VIEW * diecut.SCALE))
+    run("rsvg-convert", "-w", px, "-h", px, os.path.join(d, "svg", f"{name}.svg"), "-o", raw)
+    res = diecut.render(Image.open(raw).convert("RGBA"), name)
+    png = os.path.join(d, f"{name}.png")
+    res["telegram"].save(png)
+    run("cwebp", "-quiet", "-lossless", "-exact", png, "-o", os.path.join(d, f"{name}.webp"))
+    pd = os.path.join(OUT, "print")
+    os.makedirs(pd, exist_ok=True)
+    diecut.write_svg(os.path.join(pd, f"{name}.svg"), res)
+    diecut.write_pdf(os.path.join(pd, f"{name}.pdf"), res)
+    return name, png, res
 
 
 def stickers():
-    d = os.path.join(OUT, "stickers")
+    """Stickers: Telegram WebP plus print SVG/PDF with a CutContour path; fails on any non-one-piece sticker."""
     tmp = os.path.join(OUT, ".tmp")
     os.makedirs(tmp, exist_ok=True)
-    pngs = []
-    for i in range(len(S.STICKERS)):
-        name, title, svg = S.sticker_svg(i)
-        write(os.path.join(d, "svg", f"{name}.svg"), svg)
-        raw = os.path.join(tmp, f"{name}.png")
-        run("rsvg-convert", "-w", "512", "-h", "512", os.path.join(d, "svg", f"{name}.svg"), "-o", raw)
-        png = os.path.join(d, f"{name}.png")
-        outline(raw, png)
-        run("cwebp", "-quiet", "-lossless", "-exact", png, "-o", os.path.join(d, f"{name}.webp"))
-        pngs.append(png)
+    errors, done = [], []
+    with ThreadPoolExecutor(JOBS) as ex:
+        for f in [ex.submit(_sticker, i) for i in range(len(S.STICKERS))]:
+            try:
+                done.append(f.result())
+            except diecut.DieCutError as e:
+                errors.append(str(e))
+    if errors:
+        raise SystemExit("die-cut check failed:\n  " + "\n  ".join(errors))
+    done.sort()
+    pngs = [p for _, p, _ in done]
+    pd = os.path.join(OUT, "print")
+    results = [r for _, _, r in done]
+    diecut.sheets(results, os.path.join(pd, "sheet-A4.pdf"), "A4")
+    diecut.sheets(results, os.path.join(pd, "sheet-A3.pdf"), "A3")
+    for name, _, r in done:
+        w, h = r["size_mm"]
+        print(f"  {name}: one piece, 1 closed cut path, {w:.1f} x {h:.1f} mm")
     # contact sheet: each sticker on a Telegram-like chat background at 512, plus a 100px row
     big = os.path.join(tmp, "stickers-big.png")
     run("magick", "montage", *pngs, "-font", FONT, "-label", "%t", "-pointsize", "18", "-tile", "4x",
         "-geometry", "400x400+16+16", "-background", "#8fb39a", big)
     small = os.path.join(tmp, "stickers-small.png")
-    run("magick", "montage", *pngs, "-font", FONT, "-tile", "12x", "-geometry", "100x100+12+12", "-background", "#8fb39a", small)
+    run("magick", "montage", *pngs, "-font", FONT, "-tile", "16x", "-geometry", "100x100+10+10", "-background", "#8fb39a", small)
     run("magick", big, small, "-background", "#8fb39a", "-gravity", "center", "-append",
         os.path.join(OUT, "preview-stickers.png"))
 
