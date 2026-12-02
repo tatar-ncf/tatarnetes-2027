@@ -84,6 +84,56 @@ def _sticker(i):
     return name, png, res
 
 
+def _sticker_videos():
+    import json
+    import stickers_anim as A
+    import numpy as np
+    from scipy import ndimage as ndi
+    frames_by_number = {}
+    for n in A.ANIMATED:
+        name = S.STICKERS[n-1][0]
+        folder = os.path.join(OUT, '.tmp', name)
+        os.makedirs(folder, exist_ok=True)
+        raw = []
+        for k in range(72):
+            path = os.path.join(folder, f'{k:03d}')
+            write(path+'.svg', kit.svg_doc(diecut.VIEW, diecut.VIEW, A.scene(n,k/72),
+                  vb=f'{-diecut.MARGIN} {-diecut.MARGIN} {diecut.VIEW} {diecut.VIEW}'))
+            run('rsvg-convert','-w','656','-h','656',path+'.svg','-o',path+'.png')
+            raw.append(Image.open(path+'.png').convert('RGBA'))
+        union = np.maximum.reduce([np.array(im)[...,3] for im in raw]) > 24
+        mask = ndi.binary_fill_holes(ndi.binary_closing(ndi.distance_transform_edt(~union)<24, iterations=12))
+        assert ndi.label(mask)[1] == 1, f'{name}: animated border is disconnected'
+        assert not (mask[0].any() or mask[-1].any() or mask[:,0].any() or mask[:,-1].any()), name
+        base = np.zeros((656,656,4),dtype=np.uint8)
+        base[mask] = 255
+        frames=[]
+        for k,im in enumerate(raw):
+            im=Image.alpha_composite(Image.fromarray(base),im).resize((512,512),Image.Resampling.LANCZOS)
+            im.save(os.path.join(folder,f'{k:03d}.png')); frames.append(im)
+        frames_by_number[n]=frames
+        dest=os.path.join(OUT,'stickers',name+'.webm')
+        for crf in (32,40,48,56):
+            run('nice','-n','0','ffmpeg','-v','error','-y','-framerate','24','-i',os.path.join(folder,'%03d.png'),
+                '-frames:v','72','-c:v','libvpx-vp9','-pix_fmt','yuva420p','-b:v','0','-crf',str(crf),'-an','-threads','2',dest)
+            if os.path.getsize(dest)<=256*1024: break
+        probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',dest]))
+        v=probe['streams'][0]; duration=float(probe['format']['duration'])
+        from fractions import Fraction
+        assert len(probe['streams'])==1 and v['codec_name']=='vp9' and v['width']==512 and v['height']==512
+        assert 0<duration<=3 and 24<=float(Fraction(v['avg_frame_rate']))<=30 and os.path.getsize(dest)<=256*1024
+        assert v.get('tags',{}).get('alpha_mode')=='1'
+        print(f"  {name}.webm: {os.path.getsize(dest)} bytes, {duration}s")
+    montage=[]
+    for k in range(72):
+        canvas=Image.new('RGB',(600,400),'#8fb39a')
+        for j,n in enumerate(A.ANIMATED):
+            im=frames_by_number[n][k].resize((200,200),Image.Resampling.LANCZOS)
+            canvas.paste(im,((j%3)*200,(j//3)*200),im)
+        montage.append(canvas)
+    montage[0].save(os.path.join(OUT,'preview-stickers-animated.gif'),save_all=True,append_images=montage[1:],duration=[40,40,40,40,40,50]*12,loop=0)
+
+
 def stickers():
     """Stickers: Telegram WebP plus print SVG/PDF with a CutContour path; fails on any non-one-piece sticker."""
     tmp = os.path.join(OUT, ".tmp")
@@ -97,6 +147,7 @@ def stickers():
                 errors.append(str(e))
     if errors:
         raise SystemExit("die-cut check failed:\n  " + "\n  ".join(errors))
+    _sticker_videos()
     done.sort()
     pngs = [p for _, p, _ in done]
     pd = os.path.join(OUT, "print")

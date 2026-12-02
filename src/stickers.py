@@ -115,6 +115,10 @@ STICKERS = [
 ]
 
 
+import stickers_anim as A
+STICKERS.extend((f"{n:02d}-{row[0]}", row[1], lambda n=n: A.scene(n))
+                for n, row in enumerate(A.DATA, 17))
+
 def sticker_svg(i, margin=0):
     name, title, fn = STICKERS[i]
     m = margin
