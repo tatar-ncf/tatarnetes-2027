@@ -109,7 +109,7 @@ def stickers():
         "-geometry", "400x400+16+16", "-background", "#8fb39a", big)
     small = os.path.join(tmp, "stickers-small.png")
     run("magick", "montage", *pngs, "-font", FONT, "-tile", "16x", "-geometry", "100x100+10+10", "-background", "#8fb39a", small)
-    run("magick", big, small, "-background", "#8fb39a", "-gravity", "center", "-append",
+    run("magick", big, small, "-background", "#8fb39a", "-gravity", "center", "-append", "-depth", "8",
         os.path.join(OUT, "preview-stickers.png"))
 
 
@@ -147,7 +147,7 @@ def january(only=None):
         "-geometry", "480x270+8+8", "-background", "#20302a", "-fill", "#ffffff", a)
     run("magick", "montage", *phone, "-font", FONT, "-label", "%t", "-pointsize", "16", "-tile", "16x",
         "-geometry", "180x390+6+6", "-background", "#20302a", "-fill", "#ffffff", b)
-    run("magick", a, b, "-background", "#20302a", "-gravity", "center", "-append",
+    run("magick", a, b, "-background", "#20302a", "-gravity", "center", "-append", "-depth", "8",
         os.path.join(OUT, "preview-january.png"))
 
 

@@ -336,8 +336,8 @@ def sheet(day, fmt):
             body.append(photobomb("sheet", W, H, 0.8, (px, py, pw, p_h)))
         body.append(p_svg)
         if card:
-            t, yb = wordart(1000, py - 30, day["blessing_tt"], 120, 520, day["blessing_ru"])
-            body.append(pets((1000, py + p_h + 10, 0.32)))
+            t, yb = wordart(W / 2, py + p_h + 10, day["blessing_tt"], 130, 1180, day["blessing_ru"])
+            body.append(pets((1010, py + p_h - 20, 0.42)))
             body.append(t)
         else:
             bl, bs = fit(day["blessing_tt"], 500, 62, 3, k=0.52)
@@ -346,7 +346,7 @@ def sheet(day, fmt):
             body.append(tlines(1000, py + 140 + bs * 1.18 * len(bl) + 20, rl, rs, "#4a3a2a", F_RU, "normal", style="italic",
                                extra=f'stroke="{MILK}" stroke-width="8" paint-order="stroke fill"'))
         s = 1290 / 1600 * 1.02
-        top = py + p_h + 30
+        top = (yb + 40) if card else (py + p_h + 30)
         s = min(s, (gy - top) / 950)
         body.append(_stage(day, (W - 1600 * s) / 2, gy, s))
         if card:
