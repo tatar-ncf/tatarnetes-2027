@@ -260,10 +260,15 @@ def gold_frame(W, H, t):
 
 def card_extras(W, H, seed, s, _unused=None):
     """Doves, roses, kitten and puppy in tiubeteikas, flares and glitter."""
-    o = [lens_flare(W * 0.9, H * 0.12, 90 * s), lens_flare(W * 0.55, H * 0.06, 50 * s)]
-    o.append(C.dove(W * 0.62, H * 0.2, 1.4 * s) + C.dove(W * 0.86, H * 0.32, 1.1 * s, flip_=True))
+    # portrait: the top third belongs to the lock-screen clock, so everything starts below it
+    y0 = H / 3 + 40 if H > W else 0
+
+    def Y(f):
+        return y0 + f * (H - y0)
+    o = [lens_flare(W * 0.9, Y(0.12), 90 * s), lens_flare(W * 0.55, Y(0.06), 50 * s)]
+    o.append(C.dove(W * 0.62, Y(0.2), 1.4 * s) + C.dove(W * 0.86, Y(0.32), 1.1 * s, flip_=True))
     o.append(rose_cluster(W * 0.97, H * 0.55, 60 * s, seed) + rose_cluster(W * 0.04, H * 0.97, 60 * s, seed + 3))
-    o.append(sparkles(int(110 * s), (0, 0, W, H), seed, ("#ffffff", GOLD_L, "#ffb3d9", "#c8f0ff"), 6 * s, 30 * s))
+    o.append(sparkles(int(110 * s * (1 - y0 / H)), (0, y0, W, H), seed, ("#ffffff", GOLD_L, "#ffb3d9", "#c8f0ff"), 6 * s, 30 * s))
     return "".join(o)
 
 
@@ -352,5 +357,6 @@ def sheet(day, fmt):
         if card:
             body.append(gold_frame(W, H, 26))
         if pb in ("top", "left", "right"):
-            body.append(photobomb(pb, W, H, 0.9))
+            # no upside-down neighbour on phones: the top edge is the clock zone
+            body.append(photobomb("right" if pb == "top" else pb, W, H, 0.9))
     return svg_doc(W, H, "".join(body), scenes.DEFS + CARD_DEFS + EXTRA_DEFS)

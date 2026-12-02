@@ -322,7 +322,7 @@ def setting(name, W, H, gy, seed=0):
             pass
         if night:
             for _ in range(int(W * H / 40000)):
-                o.append(star4(rnd.uniform(0, W), rnd.uniform(0, gy * 0.7), rnd.uniform(4, 12), "#fff6c8"))
+                o.append(star4(rnd.uniform(0, W), rnd.uniform(H * 0.36 if portrait else 0, gy * 0.7), rnd.uniform(4, 12), "#fff6c8"))
             if not portrait:
                 o.append(f'<circle cx="{W*0.86}" cy="{H*0.14}" r="{min(W,H)*0.06}" fill="#fff6c8"/>'
                      f'<circle cx="{W*0.86+min(W,H)*0.025}" cy="{H*0.14-min(W,H)*0.015}" r="{min(W,H)*0.055}" fill="url(#skynight)"/>')
@@ -424,7 +424,7 @@ def setting(name, W, H, gy, seed=0):
             o.append(_rack(x, gy, rw, rh, seed + k))
         o.append(f'<rect x="0" y="{gy}" width="{W}" height="{H-gy}" fill="url(#carpet)"/>')
         o.append(line(f"M0,{gy} L{W},{gy}", 10, INK))
-        for k in range(int(W / 300)):
+        for k in range(int(W / 300)) if not portrait else ():
             o.append(line(f"M{k*300+100},0 Q{k*300+180},{H*0.06} {k*300+260},0", 8, "#0c1a28"))
     elif name in ("street", "kaban", "wedding", "sabantuy"):
         o.append(_more_settings(name, W, H, gy, rnd, portrait))
@@ -437,8 +437,9 @@ def _thaw_overlay(W, H, gy, seed):
     rnd = random.Random(seed + 77)
     o = []
     portrait = H > W
-    sx, sy, sr = (W * 0.8, H * 0.3, W * 0.09) if portrait else (W * 0.9, H * 0.13, H * 0.08)
-    o.append(f'<circle cx="{sx}" cy="{sy}" r="{sr*1.5}" fill="#fff3b0" opacity="0.5"/><circle cx="{sx}" cy="{sy}" r="{sr}" {st("#ffd84a", 8)}/>')
+    sx, sy, sr = W * 0.9, H * 0.13, H * 0.08
+    if not portrait:
+        o.append(f'<circle cx="{sx}" cy="{sy}" r="{sr*1.5}" fill="#fff3b0" opacity="0.5"/><circle cx="{sx}" cy="{sy}" r="{sr}" {st("#ffd84a", 8)}/>')
     # thawed earth with grass along the ground
     for k in range(int(W / 260) + 1):
         x = k * 260 + rnd.uniform(-60, 60)

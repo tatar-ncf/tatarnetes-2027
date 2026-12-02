@@ -10,7 +10,6 @@ from xml.sax.saxutils import escape
 import characters as C
 import fonts
 import gags
-import scenes
 from kit import (GREEN, GREEN_D, GOLD, GOLD_D, GOLD_L, RED, MILK, INK, st, line, tulip, tiubeteika,
                  svg_doc)
 
@@ -53,6 +52,21 @@ def gubadia():
     return "".join(o)
 
 
+def kystybyi_wrap(cx=200, cy=230, s=1.0, pod_face=True):
+    """Kystybyi as a sidecar: a flatbread with mashed potato rolled around a small pod, like a blanket."""
+    dough = "#f0c27a"
+    b = (f'<path d="M-150,150 Q-190,-40 -40,-120 L60,-130 Q170,-90 160,140Z" {st(dough, 10)}/>'
+         f'<rect x="-62" y="-130" width="124" height="150" rx="14" {st("#2f6fb5", 10)}/>'
+         + "".join(f'<circle cx="{-36+k*24}" cy="-108" r="7" fill="#4cff8a"/>' for k in range(4))
+         + (f'<circle cx="-22" cy="-66" r="9" fill="{INK}"/><circle cx="22" cy="-66" r="9" fill="{INK}"/>'
+            f'<path d="M-20,-40 Q0,-24 20,-40" fill="none" stroke="{INK}" stroke-width="7"/>' if pod_face else "")
+         + f'<path d="M-160,-10 Q0,-60 150,-30 Q140,-10 120,-12 Q0,-36 -140,10Z" fill="#fff6e0" stroke="{INK}" stroke-width="8"/>'
+         + f'<path d="M-170,0 Q-20,-50 160,-24 Q190,80 140,160 Q0,190 -150,160 Q-200,80 -170,0Z" {st(dough, 10)}/>'
+         + line("M-150,0 Q-60,60 -10,170", 8, "#c48a3a")
+         + "".join(f'<circle cx="{x}" cy="{y}" r="7" fill="#c48a3a"/>' for x, y in ((-110, 60), (-60, 120), (40, 40), (100, 110), (60, 150), (-130, 130))))
+    return f'<g transform="translate({cx},{cy}) scale({s})">{b}</g>'
+
+
 def door_wave():
     return (f'<rect x="20" y="30" width="170" height="350" rx="12" {st("#7a4a22", 10)}/>'
             f'<circle cx="168" cy="210" r="12" {st(GOLD, 6)}/>'
@@ -80,7 +94,7 @@ STATIC = [
     ("kolga-upgrade", lambda: gags.kolga(200, 390, 150) + f'<g transform="translate(120,-20) scale(0.4)">{C.atach(crow=True)}</g>', "80 -20 240 240"),
     ("chulmak-debug", chulmak, "0 40 400 400"),
     ("ichigi-boot", lambda: C.ichigi(200, 340, 4.2, RED, 1), "0 0 400 400"),
-    ("kystybyi-sidecar", lambda: f'<g transform="translate(-200,-520) scale(2)">{scenes.prop("kystybyi")}</g>', "0 0 400 400"),
+    ("kystybyi-sidecar", lambda: kystybyi_wrap(200, 215, 0.95), "0 0 400 400"),
     ("balesh-monolith", lambda: C.balesh(200, 370, 3.2), "10 10 380 380"),
     ("gubadia-stack", gubadia, "0 40 400 400"),
     ("atach-release", lambda: C.atach(crow=True), "0 0 400 400"),

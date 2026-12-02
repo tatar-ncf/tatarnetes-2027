@@ -9,7 +9,7 @@ import random
 import characters as C
 import fonts
 from gags import A, speed, burst, bubble, label, drops, rack, sun_rays, flying_sheet, tears, zzz, cobweb, kolga
-from gags_feb import long_finger, kalfak, birch, tape_measure
+from gags_feb import long_finger, kalfak, birch, tape_measure, stool
 from kit import (GREEN, GREEN_D, GOLD, GOLD_D, GOLD_L, RED, RED_D, MILK, INK,
                  WOOD, WOOD_D, SILVER, st, line, tulip, puff, steam, tiubeteika, sparkles)
 
@@ -227,12 +227,12 @@ def g_seedlings(v):
 
 
 def g_kalfak_sewing(v):
-    o = [kalfak(800, 900, 760, MILK, -6)]
+    o = [stool(800, 950, 220) + kalfak(800, 840, 420, MILK, -6)]
     o.append(A(C.kuzak(("worried", "joy", "worried"), "hold"), 360, 950, 0.95) + needle(420, 640, 520, 560))
-    o.append(line("M520,560 Q700,420 760,600", 5, RED))
+    o.append(line("M520,560 Q680,520 720,700", 5, RED))
     o.append(A(C.zilant("joy", chest=False), 1260, 950, 0.9) + needle(1150, 640, 1050, 700))
     o.append(A(C.shurale("smug", "sneak"), 1460, 950, 0.95) + long_finger(1490, 690, 1180, 360, -80))
-    o.append(f'<circle cx="1170" cy="350" r="14" fill="none" stroke="{INK}" stroke-width="5"/>' + line("M1170,350 Q1000,250 860,380", 4, RED))
+    o.append(f'<circle cx="1170" cy="350" r="14" fill="none" stroke="{INK}" stroke-width="5"/>' + line("M1170,350 Q1000,330 900,560", 4, RED))
     o.append(bubble(300, 170, "Әниләргә!", (380, 480), 60, tr="Для мам!"))
     return "".join(o)
 
@@ -406,7 +406,7 @@ def g_roof_avalanche(v):
 
 def g_equinox(v):
     o = [A(C.samovar("shock"), 800, 950, 1.1)]
-    o.append(A(C.echpochmak(("dizzy", "smug", "dizzy")), 800, 660, 0.7, rot=180))
+    o.append(A(C.echpochmak(("worried", "smug", "worried")), 830, 560, 0.62, rot=34) + speed(700, 360, 200, 90, 3, 26, INK, 6) + speed(980, 380, -20, 90, 3, 26, INK, 6))
     o.append(sparkles(10, (600, 200, 1000, 520), 5, rmin=14, rmax=34))
     o.append(A(C.kuzak(("joy", "joy", "joy"), "up"), 340, 950, 0.95))
     o.append(A(C.zilant("shock", chest=False), 1260, 950, 0.9))
@@ -488,12 +488,12 @@ def g_galoshes(v):
 
 
 def g_solar_zilant(v):
-    o = [C.sandyk(800, 950, 420, 160)]
-    o.append(A(C.zilant("sleepy", chest=False), 800, 800, 1.1, rot=-80) + sunglasses(770, 520, 1.3, -10))
-    o.append(f'<rect x="980" y="470" width="120" height="60" rx="8" {st(MILK)}/><rect x="1100" y="486" width="14" height="28" fill="{INK}"/>'
-             + "".join(f'<rect x="{990+k*22}" y="480" width="16" height="40" fill="#4cff8a"/>' for k in range(4)))
+    o = [A(C.zilant("smug", chest=True), 800, 950, 1.1) + sunglasses(800, 586, 1.15)]
+    o.append(f'<rect x="740" y="400" width="120" height="60" rx="8" {st(MILK)}/><rect x="860" y="416" width="14" height="28" fill="{INK}"/>'
+             + "".join(f'<rect x="{750+k*22}" y="410" width="16" height="40" fill="#4cff8a"/>' for k in range(4))
+             + line("M800,330 l-20,40 l30,0 l-20,40", 8, GOLD_D))
     o.append(A(C.atach(crow=True), 1360, 950, 0.95))
-    o.append(A(C.kitten("sleepy"), 300, 950, 0.75) + sunglasses(300, 820, 0.6))
+    o.append(A(C.kitten("sleepy"), 300, 950, 0.75) + sunglasses(300, 790, 0.6))
     o.append(bubble(1230, 160, "Кояш!", (1200, 380), 64, tr="Солнце!"))
     return "".join(o)
 
