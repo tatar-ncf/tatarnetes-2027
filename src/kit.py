@@ -166,6 +166,15 @@ def face(cx, cy, s=1.0, expr="happy", look=(0, 0), blush=True, gap=17, mdy=0):
               f'<path d="M{ex1},{ey+6*s} q{-3*s},{14*s} 0,{22*s} q{3*s},{-8*s} 0,{-22*s}" fill="#7fd3ff" stroke="{INK}" stroke-width="{1.8*s}"/>',
               f'<path d="M{ex2},{ey+6*s} q{-3*s},{14*s} 0,{22*s} q{3*s},{-8*s} 0,{-22*s}" fill="#7fd3ff" stroke="{INK}" stroke-width="{1.8*s}"/>',
               line(f"M{cx-9*s},{my+5*s} Q{cx},{my-3*s} {cx+9*s},{my+5*s}", w)]
+    elif expr == "derp":
+        # crossed eyes, tongue out, lopsided grin
+        for ex, lx in ((ex1, 1), (ex2, -1)):
+            o.append(f'<circle cx="{ex}" cy="{ey}" r="{10*s}" fill="#fff" stroke="{INK}" stroke-width="{3*s}"/>')
+            o.append(f'<circle cx="{ex+lx*4.5*s}" cy="{ey+1*s}" r="{4.5*s}" fill="{INK}"/>')
+        o.append(f'<path d="M{cx-17*s},{my-6*s} Q{cx},{my-1*s} {cx+15*s},{my-9*s} Q{cx+12*s},{my+12*s} {cx-2*s},{my+12*s} Q{cx-15*s},{my+10*s} {cx-17*s},{my-6*s}Z" fill="#7a1d1d" stroke="{INK}" stroke-width="{w*0.8}" stroke-linejoin="round"/>')
+        o.append(f'<rect x="{cx-9*s}" y="{my-5*s}" width="{7*s}" height="{6*s}" fill="#fff" stroke="{INK}" stroke-width="{1.5*s}"/>')
+        o.append(f'<path d="M{cx-1*s},{my+4*s} q{2*s},{18*s} {11*s},{14*s} q{6*s},{-4*s} {3*s},{-16*s}Z" fill="#f06b6b" stroke="{INK}" stroke-width="{2.5*s}"/>')
+        o.append(line(f"M{cx+4*s},{my+8*s} l{1*s},{8*s}", 1.5 * s, "#c04848"))
     elif expr == "worried":
         o += [_eye_dot(ex1, ey + 1 * s, s, look), _eye_dot(ex2, ey + 1 * s, s, look),
               line(f"M{ex1-8*s},{ey-7*s} L{ex1+7*s},{ey-11*s}", w), line(f"M{ex2-7*s},{ey-11*s} L{ex2+8*s},{ey-7*s}", w),
@@ -291,7 +300,7 @@ def rose(x, y, r, petal="#e8305a", dark="#a3123a", leaf=GREEN):
     return "".join(o)
 
 
-def text(x, y, s, size, fill=INK, family="Chalkboard SE", weight="bold", anchor="middle",
+def text(x, y, s, size, fill=INK, family="Nunito", weight="900", anchor="middle",
          stroke=None, sw=0, extra="", style=""):
     from xml.sax.saxutils import escape
     stroke_attr = (f' stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round" paint-order="stroke fill"'

@@ -130,7 +130,7 @@ def prop(name):
     if name == "phone":
         o = [f'<rect x="150" y="190" width="100" height="190" rx="16" {st("#2b2f36")}/>',
              f'<rect x="162" y="212" width="76" height="140" rx="6" fill="#7fd3ff"/>',
-             f'<text x="200" y="300" font-family="DIN Condensed" font-weight="bold" font-size="60" text-anchor="middle" fill="{RED}">47</text>']
+             f'<text x="200" y="300" font-family="Oswald" font-weight="bold" font-size="60" text-anchor="middle" fill="{RED}">47</text>']
         for k in range(3):
             o.append(line(f"M{120-k*18},{230+k*30} q-10,10 0,20 M{280+k*18},{230+k*30} q10,10 0,20", 5, RED))
         return "".join(o)

@@ -4,17 +4,17 @@ import characters as C
 from kit import (GREEN, GREEN_D, GOLD, GOLD_L, RED, RED_D, MILK, INK, st, line, star4, steam,
                  sparkles, svg_doc, tulip)
 
-F_CAP = "Phosphate"
+F_CAP = "Rubik"
 
 
 def cap(text, y, size=64, fill="#ffffff", stroke=INK, x=256, family=F_CAP, rot=0):
     from xml.sax.saxutils import escape
     t = f' transform="rotate({rot} {x} {y})"' if rot else ""
-    return (f'<text x="{x}" y="{y}" font-family="{family}" font-weight="bold" font-size="{size}" text-anchor="middle" '
+    return (f'<text x="{x}" y="{y}" font-family="{family}" font-weight="900" font-size="{size}" text-anchor="middle" '
             f'fill="{fill}" stroke="{stroke}" stroke-width="{size*0.22:.1f}" stroke-linejoin="round" paint-order="stroke fill"{t}>{escape(text)}</text>')
 
 
-def tag(text, x, y, size=34, fill=RED, rot=0, family="Menlo"):
+def tag(text, x, y, size=34, fill=RED, rot=0, family="PT Mono"):
     from xml.sax.saxutils import escape
     w = len(text) * size * 0.62 + 30
     return (f'<g transform="rotate({rot} {x} {y})"><rect x="{x-w/2}" y="{y-size*0.95}" width="{w}" height="{size*1.35}" rx="10" {st(fill, 6)}/>'
@@ -28,7 +28,7 @@ def put(svg, x, y, s):
 
 def terminating():
     return (f'<rect x="146" y="78" width="220" height="40" rx="10" {st("#2b2f36", 5)}/>'
-            + '<text x="256" y="106" font-family="Menlo" font-weight="bold" font-size="24" text-anchor="middle" fill="#ffd36b">Terminating…</text>')
+            + '<text x="256" y="106" font-family="PT Mono" font-weight="bold" font-size="24" text-anchor="middle" fill="#ffd36b">Terminating…</text>')
 
 
 STICKERS = [

@@ -23,12 +23,13 @@ import stickers as S  # noqa: E402
 import wallpaper  # noqa: E402
 
 OUT = os.path.join(ROOT, "out")
-FONT = "/System/Library/Fonts/Supplemental/Arial.ttf"  # labels on contact sheets
+import fonts  # noqa: E402
+FONT = fonts.LABEL_TTF  # labels on contact sheets
 JOBS = int(os.environ.get("JOBS", "3"))
 
 
 def run(*cmd):
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, env=fonts.env())
 
 
 def write(path, text):

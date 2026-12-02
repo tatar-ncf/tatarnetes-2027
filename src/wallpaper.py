@@ -5,6 +5,7 @@ import random
 from xml.sax.saxutils import escape
 
 import characters as C
+import fonts
 import scenes
 from alif import to_arab, to_latin
 from kit import (GREEN, GREEN_D, GOLD, GOLD_D, GOLD_L, RED, RED_D, MILK, INK, st, line, tulip,
@@ -13,11 +14,11 @@ from kit import (GREEN, GREEN_D, GOLD, GOLD_D, GOLD_L, RED, RED_D, MILK, INK, st
 MONTHS = {1: "гыйнвар"}
 WEEKDAYS = ["дүшәмбе", "сишәмбе", "чәршәмбе", "пәнҗешәмбе", "җомга", "шимбә", "якшәмбе"]
 
-F_HEAD = "DIN Condensed"
-F_BODY = "American Typewriter"
-F_RU = "PT Serif"
-F_SCRIPT = "Snell Roundhand"
-F_ARAB = "Geeza Pro"
+F_HEAD = fonts.HEAD
+F_BODY = fonts.BODY
+F_RU = fonts.RU
+F_SCRIPT = fonts.SCRIPT
+F_ARAB = fonts.ARAB
 
 CARD_DEFS = (
     '<linearGradient id="cardtext" x1="0" y1="0" x2="1" y2="1">'
