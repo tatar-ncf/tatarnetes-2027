@@ -38,6 +38,15 @@ def balesh(x, y, s=1.0):
             + f'<circle cx="{x}" cy="{y-64*s}" r="{8*s}" {st("#c7781f", 5*s)}/>')
 
 
+def venik_bundle(x, y, s=1.0):
+    """Birch bath broom held by the handle at (x, y), leaves pointing up."""
+    o = [line(f"M{x},{y+30*s} L{x},{y-30*s}", 14 * s, INK), line(f"M{x},{y+30*s} L{x},{y-30*s}", 8 * s, WOOD_D)]
+    for dx, col in ((-40, "#4a8a3c"), (40, "#4a8a3c"), (-18, "#5aa04a"), (18, "#5aa04a"), (0, "#68b354")):
+        o.append(f'<path d="M{x},{y-24*s} Q{x+dx*s-30*s},{y-90*s} {x+dx*1.2*s},{y-150*s} Q{x+dx*s+30*s},{y-90*s} {x},{y-24*s}Z" {st(col, 5*s)}/>')
+    o.append(f'<rect x="{x-12*s}" y="{y-36*s}" width="{24*s}" height="{16*s}" rx="5" {st(RED, 4*s)}/>')
+    return "".join(o)
+
+
 def rolling_pin(x1, y1, x2, y2, s=1.0):
     return (line(f"M{x1},{y1} L{x2},{y2}", 30 * s, INK) + line(f"M{x1},{y1} L{x2},{y2}", 20 * s, WOOD_L)
             + line(f"M{x1+(x2-x1)*0.18},{y1+(y2-y1)*0.18} L{x1+(x2-x1)*0.82},{y1+(y2-y1)*0.82}", 4 * s, "#e8b77c"))
@@ -103,7 +112,7 @@ def card(x, y, label, color, s=1.0, rot=0):
     return (f'<g transform="rotate({rot} {x} {y})">'
             + line(f"M{x},{y} L{x},{y-70*s}", 8 * s, WOOD_D)
             + f'<rect x="{x-44*s}" y="{y-120*s}" width="{88*s}" height="{56*s}" rx="{8*s}" {st(color, 5*s)}/>'
-            + text(x, y - 80 * s, label, 30 * s, "#fff", "Chalkboard SE")
+            + text(x, y - 80 * s, label, 30 * s, "#fff", "Rubik", "900")
             + "</g>")
 
 
@@ -223,6 +232,17 @@ def abi(expr="happy", pose="offer", scarf="#ffffff", dress=GREEN, look=(0, 0)):
         o.append(f'<circle cx="252" cy="286" r="16" {st(SKIN)}/>')
         o.append(f'<circle cx="152" cy="284" r="16" {st(SKIN)}/>')
         o.append(rolling_pin(118, 300, 176, 250, 0.8))
+    elif pose == "venik":
+        o.append(limb("M150,210 Q110,240 120,286", 22, dress))
+        o.append(limb("M252,206 Q300,170 300,120", 22, dress))
+        o.append(f'<g transform="rotate(35 300 110)">{venik_bundle(300, 110, 1.0)}</g>')
+        o.append(f'<circle cx="300" cy="108" r="17" {st(SKIN)}/>')
+        o.append(f'<circle cx="122" cy="292" r="17" {st(SKIN)}/>')
+    elif pose == "push":
+        o.append(limb("M150,212 Q220,250 318,238", 22, dress))
+        o.append(limb("M250,206 Q300,200 336,190", 22, dress))
+        o.append(f'<circle cx="320" cy="238" r="17" {st(SKIN)}/>')
+        o.append(f'<circle cx="338" cy="190" r="17" {st(SKIN)}/>')
     elif pose == "hips":
         o.append(limb("M150,210 Q110,240 150,262", 22, dress))
         o.append(limb("M250,210 Q290,240 250,262", 22, dress))
@@ -859,4 +879,117 @@ def kazan(x, y, s=1.0, fire=True):
     o.append(f'<ellipse cx="{x}" cy="{by-68*s}" rx="{78*s}" ry="{12*s}" fill="#e8b45a"/>')
     o.append(f'<path d="M{x-60*s},{by-40*s} Q{x-64*s},{by-10*s} {x-30*s},{by}" fill="none" stroke="#6b737d" stroke-width="{7*s}" stroke-linecap="round"/>')
     o.append(line(f"M{x-96*s},{by-64*s} q{-18*s},{-4*s} {-16*s},{14*s} M{x+96*s},{by-64*s} q{18*s},{-4*s} {16*s},{14*s}", 7 * s, INK))
+    return "".join(o)
+
+
+# ---------------------------------------------------------------------------
+# Chuvash neighbour, male: felt hat, embroidered shirt, belt, dumb grin
+# ---------------------------------------------------------------------------
+
+FELT = "#e9e2d0"
+
+
+def felt_hat(cx, yb, w, tilt=0):
+    """Chuvash men's felt hat: rounded crown, narrow brim."""
+    o = (f'<path d="M{cx-w*0.36},{yb} Q{cx-w*0.4},{yb-w*0.55} {cx},{yb-w*0.58} Q{cx+w*0.4},{yb-w*0.55} {cx+w*0.36},{yb}Z" {st(FELT, max(4, w*0.04))}/>'
+         + f'<ellipse cx="{cx}" cy="{yb}" rx="{w*0.52}" ry="{w*0.1}" {st(FELT, max(4, w*0.04))}/>'
+         + f'<path d="M{cx-w*0.35},{yb-w*0.1} Q{cx},{yb-w*0.04} {cx+w*0.35},{yb-w*0.1}" fill="none" stroke="{RED}" stroke-width="{w*0.06}"/>'
+         + line(f"M{cx-w*0.12},{yb-w*0.42} q{w*0.12},{-w*0.08} {w*0.24},0", w * 0.025, "#c9bfa6"))
+    return f'<g transform="rotate({tilt} {cx} {yb})">{o}</g>' if tilt else o
+
+
+def chuvash_man(expr="derp", pose="wave"):
+    """pose: wave | peek (head + shoulders, body runs off the box) | sit."""
+    o = []
+    if pose in ("wave", "sit"):
+        # trousers + boots
+        o.append(f'<path d="M140,300 Q134,350 138,372 L192,372 L200,330 L208,372 L262,372 Q266,350 260,300Z" {st("#3b4a5e")}/>')
+        o.append(f'<path d="M136,370 h58 v20 h-62Z" {st("#2a2420", 6)}/><path d="M206,370 h58 l4,20 h-62Z" {st("#2a2420", 6)}/>')
+        # long shirt
+        o.append(f'<path d="M126,206 Q110,280 116,330 L284,330 Q290,280 274,206 Q200,186 126,206Z" {st(MILK)}/>')
+        o.append(f'<path d="M190,206 L190,262 M210,206 L210,262" stroke="{RED}" stroke-width="6"/>')
+        for k in range(3):
+            o.append(_chuvash_motif(200, 226 + k * 22, 0.6))
+        for k in range(6):
+            o.append(_chuvash_motif(132 + k * 27, 318, 0.55))
+        # belt
+        o.append(f'<path d="M118,276 Q200,290 282,276 L282,296 Q200,310 118,296Z" {st(RED, 6)}/>')
+        o.append(f'<path d="M150,292 l-10,40 l10,-6 l8,8Z" {st(RED, 4)}/>')
+        o.append(limb("M132,222 Q100,270 124,306", 22, MILK))
+        o.append(f'<circle cx="126" cy="310" r="16" {st(SKIN)}/>')
+        if pose == "wave":
+            o.append(limb("M268,222 Q318,196 322,130", 22, MILK))
+            o.append(f'<circle cx="322" cy="120" r="18" {st(SKIN)}/>')
+            o.append(line("M346,92 q12,10 10,26 M352,132 q12,4 16,14", 5))
+        else:
+            o.append(limb("M268,222 Q296,270 270,300", 22, MILK))
+            o.append(piala(262, 318, 1.0))
+    else:
+        o.append(f'<path d="M116,226 Q200,200 284,226 L294,470 L106,470Z" {st(MILK)}/>')
+        o.append(f'<path d="M190,222 L190,300 M210,222 L210,300" stroke="{RED}" stroke-width="6"/>')
+        for k in range(3):
+            o.append(_chuvash_motif(200, 246 + k * 24, 0.7))
+        o.append(f'<circle cx="300" cy="222" r="20" {st(SKIN)}/>')
+        o.append(line("M286,208 l-6,-14 M298,200 l0,-16 M312,204 l6,-14", 6))
+    # head
+    o.append(f'<ellipse cx="200" cy="140" rx="64" ry="66" {st(SKIN)}/>')
+    o.append(f'<ellipse cx="136" cy="146" rx="12" ry="18" {st(SKIN, 6)}/><ellipse cx="264" cy="146" rx="12" ry="18" {st(SKIN, 6)}/>')
+    # hair tuft + moustache
+    o.append(f'<path d="M140,110 q-4,20 4,34 M260,110 q4,20 -4,34" fill="none" stroke="#5a3a20" stroke-width="10" stroke-linecap="round"/>')
+    o.append(face(200, 138, 1.35, expr, gap=23, mdy=12))
+    o.append(f'<ellipse cx="200" cy="152" rx="13" ry="10" {st(SKIN_S, 4)}/>')
+    o.append(felt_hat(200, 92, 150, -8))
+    return "".join(o)
+
+
+# ---------------------------------------------------------------------------
+# Puppy in a tiubeteika (greeting-card register), dove, giant Zilant head
+# ---------------------------------------------------------------------------
+
+def puppy(expr="joy", fur="#f2e3c6"):
+    o = [f'<path d="M110,390 Q100,280 200,270 Q300,280 290,390Z" {st(fur)}/>',
+         f'<ellipse cx="200" cy="190" rx="96" ry="86" {st(fur)}/>',
+         f'<path d="M110,140 Q60,170 80,260 Q110,250 128,200Z" {st("#b07a4a")}/>',
+         f'<path d="M290,140 Q340,170 320,260 Q290,250 272,200Z" {st("#b07a4a")}/>',
+         f'<ellipse cx="230" cy="168" rx="30" ry="24" fill="#d9b98a"/>']
+    o.append(face(200, 186, 1.5, expr, gap=34))
+    o.append(f'<ellipse cx="200" cy="214" rx="16" ry="11" fill="{INK}"/>')
+    if expr in ("joy", "happy"):
+        o.append(f'<path d="M190,240 q10,26 22,0" fill="#f06b6b" stroke="{INK}" stroke-width="4"/>')
+    o.append(tiubeteika(204, 120, 104, RED, tilt=10))
+    o.append(f'<ellipse cx="150" cy="378" rx="26" ry="16" {st(fur, 6)}/><ellipse cx="250" cy="378" rx="26" ry="16" {st(fur, 6)}/>')
+    return "".join(o)
+
+
+def dove(x, y, s=1.0, flip_=False, branch=True):
+    sx = -s if flip_ else s
+    body = (f'<path d="M0,0 Q30,-30 70,-10 Q90,-30 110,-22 Q96,-8 104,4 Q70,30 20,20 Q-20,30 -50,10 Q-20,6 0,0Z" fill="#ffffff" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+            f'<path d="M10,-6 Q-10,-70 40,-90 Q50,-50 60,-12Z" fill="#ffffff" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+            f'<path d="M110,-22 l18,4 l-16,6Z" fill="{GOLD}" stroke="{INK}" stroke-width="3"/>'
+            f'<circle cx="96" cy="-16" r="3.5" fill="{INK}"/>')
+    if branch:
+        body += (line("M118,-12 q14,14 34,12", 4, "#3a7a2a") + f'<ellipse cx="136" cy="-4" rx="8" ry="4" fill="#5aa04a"/>'
+                 + tulip(152, 0, 0.7, RED, GOLD_D, 1))
+    return f'<g transform="translate({x},{y}) scale({sx},{s})">{body}</g>'
+
+
+def zilant_head(expr="angry", mouth="roar", hat=RED):
+    """Giant close-up head of Zilant, 400 box; meant to be scaled up to fill half a frame."""
+    o = []
+    o.append(f'<path d="M60,80 L20,10 L110,50Z" {st(ZBODY)}/><path d="M340,80 L380,10 L290,50Z" {st(ZBODY)}/>')
+    o.append(f'<ellipse cx="200" cy="190" rx="170" ry="150" {st(ZBODY)}/>')
+    o.append(f'<ellipse cx="200" cy="270" rx="120" ry="80" {st("#3fa56d")}/>')
+    o.append(f'<ellipse cx="160" cy="236" rx="10" ry="14" fill="{INK}"/><ellipse cx="240" cy="236" rx="10" ry="14" fill="{INK}"/>')
+    o.append(face(200, 140, 2.6, expr, gap=34, blush=True, mdy=-500))
+    if mouth == "roar":
+        o.append(f'<path d="M110,280 Q200,250 290,280 Q260,360 200,364 Q140,360 110,280Z" fill="#7a1d1d" stroke="{INK}" stroke-width="{OW}"/>')
+        for tx in (130, 160, 240, 270):
+            o.append(f'<path d="M{tx},{284 if tx in (130,270) else 272} l10,22 l10,-24Z" fill="#fff" stroke="{INK}" stroke-width="3"/>')
+        o.append(f'<ellipse cx="200" cy="336" rx="40" ry="16" fill="#f06b6b"/>')
+    elif mouth == "open":
+        o.append(f'<ellipse cx="200" cy="312" rx="60" ry="44" fill="#7a1d1d" stroke="{INK}" stroke-width="{OW}"/>')
+        o.append(f'<ellipse cx="200" cy="336" rx="34" ry="14" fill="#f06b6b"/>')
+    else:
+        o.append(line("M150,308 Q200,330 250,308", OW))
+    o.append(tiubeteika(200, 66, 190, hat, tilt=-6))
     return "".join(o)
