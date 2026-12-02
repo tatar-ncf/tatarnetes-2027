@@ -14,7 +14,7 @@ from emoji import kalfak_emoji, tulip_emoji
 from kit import GREEN_D, tiubeteika, svg_doc
 
 TILE = 2560
-CELL = 320
+CELL = TILE / 7
 
 
 def _letter(ch):
@@ -42,11 +42,11 @@ DOODLES = [
 ]
 
 
-def doodle_layer(color, width=3.2, seed=2027):
+def doodle_layer(color, width=4.2, seed=2027):
     """All doodles as outlines in one colour, wrapped so the tile is seamless."""
     rnd = random.Random(seed)
     items = []
-    n = TILE // CELL
+    n = 7
     k = 0
     bag = DOODLES
     for gy in range(n):
@@ -58,7 +58,7 @@ def doodle_layer(color, width=3.2, seed=2027):
             k += 1
             cx = gx * CELL + CELL / 2 + rnd.uniform(-60, 60) + (CELL / 2 if gy % 2 else 0)
             cy = gy * CELL + CELL / 2 + rnd.uniform(-50, 50)
-            s = rnd.uniform(0.6, 0.74)
+            s = rnd.uniform(0.74, 0.88)
             rot = rnd.uniform(-35, 35)
             body = fn()
             for dx in (-TILE, 0, TILE):
@@ -67,13 +67,13 @@ def doodle_layer(color, width=3.2, seed=2027):
                     if -300 < x < TILE + 300 and -300 < y < TILE + 300:
                         items.append(f'<g transform="translate({x:.0f},{y:.0f}) rotate({rot:.0f}) scale({s:.2f}) translate(-200,-200)">{body}</g>')
     style = (f'<style>.doodle * {{ fill: none !important; stroke: {color} !important; '
-             f'stroke-width: {width / 0.67:.1f}px !important; stroke-linecap: round; stroke-linejoin: round; }}</style>')
+             f'stroke-width: {width / 0.8:.1f}px !important; stroke-linecap: round; stroke-linejoin: round; }}</style>')
     return style + f'<g class="doodle">{"".join(items)}</g>'
 
 
 VARIANTS = {
-    "light": ("#eef3e2", "#6f9a5a", 0.5),
-    "dark": ("#13212b", "#e3a81a", 0.35),
+    "light": ("#e8f0da", "#4f7d3c", 0.8),
+    "dark": ("#13212b", "#f0b733", 0.62),
 }
 
 
