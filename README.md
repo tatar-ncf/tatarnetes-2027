@@ -2,7 +2,7 @@
 
 A vector art pack for the New Year. It contains a tear-off calendar wallpaper for every day of 2027 and Telegram stickers that can also be printed and cut on a plotter. Everything is drawn as hand-written SVG by a Python generator, so one character library feeds every format. The concept (in Russian) is in `CONCEPT.md`.
 
-The current batch covers the character library, wallpapers for January to June 2027 for desktop and phone (February is "Shüräle in the data centre", March the spring thaw with kalfak-ops and Nauruz, April Su anasy and the golden comb with the Day of the native language on the 26th, May the kystybyi month where everything is wrapped in sidecars, June Sabantuy with every contest as a Kubernetes failure mode), sixteen stickers, thirty-three Telegram emoji, a Slack emoji pack with four animated GIFs, and a seamless chat background in light and dark variants.
+The current batch covers the character library, wallpapers for every day of 2027 for desktop and phone (February is "Shüräle in the data centre", March the spring thaw with kalfak-ops and Nauruz, April Su anasy and the golden comb with the Day of the native language on the 26th, May the kystybyi month where everything is wrapped in sidecars, June Sabantuy with every contest as a Kubernetes failure mode, July a cluster boiling in the Kazan cauldron, August the bälesh monolith sawn into chak-chak microservices with a Republic Day card on the 30th, September äbi studying for the CKA exam, October goose plucking as garbage collection, November wedding season where the matchmaker schedules pods and kalym is the cloud bill, December Kysh babai shipping the release while Kar kyzy keeps quorum, with a New Year card on the 31st), sixteen stickers, thirty-three Telegram emoji, a Slack emoji pack with four animated GIFs, and a seamless chat background in light and dark variants.
 
 ## Build
 
@@ -13,7 +13,7 @@ python3 build.py characters       # character sheet only
 python3 build.py stickers         # stickers, print files and sheets
 python3 build.py january 1 2 31   # selected January days only
 python3 build.py february         # February wallpapers
-python3 build.py march            # one month: january … june
+python3 build.py march            # one month: january … december
 python3 build.py emoji            # Telegram custom emoji
 python3 build.py slack            # Slack emoji pack and zip
 python3 build.py backgrounds      # chat background tiles
@@ -68,7 +68,7 @@ For each sticker it writes:
 | `out/slack-emoji/`, `out/slack-emoji.zip` | Slack emoji, 128×128 PNG and GIF; upload steps in `slack-emoji.md` |
 | `out/backgrounds/` | 2560×2560 seamless chat background tiles: light, dark, and the doodles alone on transparent for Telegram's pattern backgrounds |
 | `src/emoji.py`, `src/pattern.py` | the emoji set and the doodle pattern |
-| `src/gags_feb.py` … `src/gags_jun.py` | the gag scenes for February to June |
+| `src/gags_feb.py` … `src/gags_dec.py` | the gag scenes for February to December |
 | `src/slack.py` | the Slack emoji pack |
 
 ## License
