@@ -121,7 +121,8 @@ def load_days(month="2027-01"):
         return list(csv.DictReader(f, delimiter="\t"))
 
 
-MONTH_DIRS = {"2027-01": "january", "2027-02": "february", "2027-03": "march", "2027-04": "april", "2027-05": "may", "2027-06": "june"}
+MONTH_DIRS = {"2027-01": "january", "2027-02": "february", "2027-03": "march", "2027-04": "april", "2027-05": "may", "2027-06": "june",
+              "2027-07": "july", "2027-08": "august", "2027-09": "september", "2027-10": "october", "2027-11": "november", "2027-12": "december"}
 
 
 def _render_day(day):

@@ -924,7 +924,7 @@ def stage(key, v=None):
     return GAGS[key](v or {})
 from gags_mar import MAR  # noqa: E402
 GAGS.update(MAR)
-for _m in ("gags_apr", "gags_may", "gags_jun"):
+for _m in ("gags_apr", "gags_may", "gags_jun", "gags_jul", "gags_aug", "gags_sep", "gags_oct", "gags_nov", "gags_dec"):
     try:
         GAGS.update(__import__(_m).GAGS_MONTH)
     except ModuleNotFoundError as _e:
