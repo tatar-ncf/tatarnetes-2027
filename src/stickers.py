@@ -9,25 +9,32 @@ from xml.sax.saxutils import escape
 
 import characters as C
 import fonts
-from kit import (GREEN, GREEN_D, GOLD, GOLD_L, RED, MILK, INK, st, line, steam, svg_doc, tulip, tiubeteika)
+from kit import (GREEN, GREEN_D, GOLD, GOLD_L, RED, MILK, INK, st, line, svg_doc, tulip, tiubeteika)
 
 F_CAP = fonts.CAPS
 F_TR = fonts.RU
 
 
 def plate(text, y, size=60, tr="", fill=MILK, color=INK, x=256, rot=0, w=None):
-    """Caption plate: rounded label with the caption and an optional translation line."""
-    need = len(text) * size * 0.86 + 50
+    """Caption plate: rounded label with the caption (one or two lines, split on |)
+    and an optional translation line. y is the baseline of the first line."""
+    lines = text.split("|")
+    longest = max(len(t) for t in lines)
+    need = longest * size * 0.86 + 50
     if w is None:
         w = min(500, need)
     if need > w:
         size *= (w - 50) / (need - 50)
-    h = size * 1.2 + (size * 0.5 if tr else 0)
-    o = [f'<rect x="{x-w/2:.0f}" y="{y-size*1.02:.0f}" width="{w:.0f}" height="{h:.0f}" rx="{size*0.38:.0f}" {st(fill, 7)}/>',
-         f'<text x="{x}" y="{y}" font-family="{F_CAP}" font-weight="900" font-size="{size}" text-anchor="middle" fill="{color}">{escape(text)}</text>']
+    trs = max(24, size * 0.42) if tr else 0
+    h = size * (1.2 + 1.02 * (len(lines) - 1)) + (trs * 1.25 if tr else 0)
+    o = [f'<rect x="{x-w/2:.0f}" y="{y-size*1.02:.0f}" width="{w:.0f}" height="{h:.0f}" rx="{min(size*0.38, 26):.0f}" {st(fill, 7)}/>']
+    for i, t in enumerate(lines):
+        o.append(f'<text x="{x}" y="{y + i*size*1.02:.0f}" font-family="{F_CAP}" font-weight="900" font-size="{size:.0f}" '
+                 f'text-anchor="middle" fill="{color}">{escape(t)}</text>')
     if tr:
-        o.append(f'<text x="{x}" y="{y+size*0.5:.0f}" font-family="{F_TR}" font-style="italic" font-weight="bold" '
-                 f'font-size="{size*0.36:.0f}" text-anchor="middle" fill="#6b4a2a">{escape(tr)}</text>')
+        ty = y + (len(lines) - 1) * size * 1.02 + trs * 1.15
+        o.append(f'<text x="{x}" y="{ty:.0f}" font-family="{F_TR}" font-style="italic" font-weight="bold" '
+                 f'font-size="{trs:.0f}" text-anchor="middle" fill="#6b4a2a">{escape(tr)}</text>')
     t = f' transform="rotate({rot} {x} {y})"' if rot else ""
     return f'<g{t}>{"".join(o)}</g>'
 
@@ -73,10 +80,10 @@ STICKERS = [
         put(C.kuzak(("joy", "happy", "tea"), "wave"), 40, 40, 0.95) + put(C.abi("happy", "offer"), 236, 140, 0.66)
         + terminating(256, 96) + plate("НУ ВСЁ, ПОШЛИ", 470, 54)),
     ("04-minem-kazanda-pesha", "Минем казанда пешә — works on my machine", lambda:
-        put(C.kuzak(("smug", "happy", "smug"), "point"), 0, 20, 0.9) + C.kazan(360, 390, 0.95)
-        + steam(360, 230, 1.3, seed=2) + plate("МИНЕМ КАЗАНДА ПЕШӘ", 458, 42, "У меня в казане варится", w=500)),
+        put(C.kuzak(("smug", "happy", "smug"), "point"), 0, -10, 0.86) + C.kazan(360, 340, 0.95)
+        + plate("МИНЕМ КАЗАНДА|ПЕШӘ", 400, 52, "У меня в казане варится", w=470)),
     ("05-chay-vakyty", "Чәй вакыты — Время чая", lambda:
-        put(C.samovar("tea", boiling=True, pour=True), 40, 14, 1.0) + plate("ЧӘЙ ВАКЫТЫ", 456, 60, "Время чая", fill=GOLD_L)),
+        put(C.samovar("tea", boiling=False, pour=True), 40, 24, 1.0) + plate("ЧӘЙ ВАКЫТЫ", 456, 60, "Время чая", fill=GOLD_L)),
     ("06-yuk", "Юк! — Нет!", lambda:
         put(C.abi("angry", "pin"), 120, 70, 0.98) + plate("ЮК!", 130, 104, "Нет!", fill="#ffd9d9", color=RED, x=118, rot=-12)),
     ("07-atach-release", "Релиз! — Әтәч на колге", lambda:
@@ -86,8 +93,8 @@ STICKERS = [
         put(C.koreshche("shout", "shirt", RED, GOLD), 190, 10, 0.8) + put(C.koreshche("grin", "kamzol"), -4, 26, 0.88)
         + plate("РЕСУРС МИНЕКЕ!", 458, 50, "Ресурс мой!")),
     ("09-chuvash-peek", "А вы тут что, кластер? — соседка из-за двери", lambda:
-        f'<g transform="translate(372,166) rotate(-6) scale(1.0) translate(-200,-150)">{C.chuvash("grin", "peek", tongue=True)}</g>'
-        + door() + plate("А ВЫ ТУТ ЧТО, КЛАСТЕР?", 470, 36, w=470)),
+        f'<g transform="translate(384,124) rotate(-8) scale(1.25) translate(-200,-150)">{C.chuvash("grin", "peek", tongue=True)}</g>'
+        + door() + plate("А ВЫ ТУТ ЧТО,|КЛАСТЕР?", 430, 44, w=360, x=200)),
     ("10-chuvash-min-da-kuzak", "Мин дә кузак — Я тоже под", lambda:
         put(C.chuvash("grin", "sit"), 50, 10, 1.0) + plate("МИН ДӘ КУЗАК", 456, 58, "Я тоже под")),
     ("11-zilant-delete-ns", "Зилант и delete ns", lambda:
@@ -104,7 +111,7 @@ STICKERS = [
         f'<g transform="translate(300,176) rotate(-10) scale(1.0) translate(-200,-150)">{C.chuvash_man("derp", "peek")}</g>'
         + plate("МИН ДӘ МОНДА", 458, 56, "Я тоже тут", x=230)),
     ("16-ber-tubatay", "Бер түбәтәй — ике баш", lambda:
-        shared_hat() + plate("БЕР ТҮБӘТӘЙ — ИКЕ БАШ", 462, 40, "Одна тюбетейка на двоих", w=500)),
+        shared_hat() + plate("БЕР ТҮБӘТӘЙ —|ИКЕ БАШ", 410, 46, "Одна тюбетейка на двоих", w=440)),
 ]
 
 

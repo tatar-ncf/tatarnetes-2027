@@ -627,7 +627,7 @@ def g_quorum_court(v):
     o.append(A(C.kuzak(("worried", "cry", "worried"), "rest"), 1240, 900, 0.85))
     o.append(A(C.zilant("smug", chest=False), 1500, 950, 0.8))
     o.append(gavel(950, 560, 1.4, -40) + burst(890, 640, 60, "#ffffff", 10))
-    o.append(burst(800, 140, 110, GOLD_L, 14, "2:1", 80, label_fill=INK))
+    o.append(burst(790, 190, 190, GOLD_L, 16, "2:1", 150, label_fill=INK))
     o.append(bubble(1250, 260, "Гаепле!", (1080, 470), 56, shout=True, tr="Виновен!"))
     return "".join(o)
 
@@ -763,7 +763,7 @@ def g_deadlock(v):
 
 def g_abi_cavalry(v):
     o = [A(C.atach(crow=True), 560, 980, 2.2, flip=True)]
-    o.append(A(C.abi("angry", "pin"), 610, 470, 0.95, rot=-6))
+    o.append(A(C.abi("angry", "pin"), 450, 650, 0.95, rot=-8))
     o.append(speed(260, 600, 180, 220, 5, 34) + "".join(puff(220 + k * 90, 900, 50 + k * 10, "#ffffff", 0.9) for k in range(3)))
     o.append(A(C.kuzak(("shock", "shock", "shock"), "up", hat="none" if False else GREEN), 1330, 950, 0.95, rot=10))
     o.append(f'<path d="M1240,520 q40,-40 90,-10" stroke="{INK}" stroke-width="5" fill="none"/>')

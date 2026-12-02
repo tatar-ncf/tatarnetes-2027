@@ -2,7 +2,7 @@
 """Rebuild out/ from src/ and data/.
 
     python3 build.py                 # everything
-    python3 build.py stickers        # one part: characters | stickers | january
+    python3 build.py stickers        # one part: characters | stickers | january | phrases
     python3 build.py january 1 2 31  # only these days
 
 Needs rsvg-convert, magick (ImageMagick 7) and cwebp on PATH, and the
@@ -151,13 +151,87 @@ def january(only=None):
         os.path.join(OUT, "preview-january.png"))
 
 
+TATAR = set("әөүҗңһӘӨҮҖҢҺ")
+
+
+def _rows_from(path, pattern):
+    import re
+    src = open(os.path.join(ROOT, path), encoding="utf-8").read()
+    return src, re.compile(pattern)
+
+
+def phrases():
+    """Regenerate data/phrases-review.md: every Tatar phrase on the images with its meaning.
+
+    Notes in the last column of the existing file are kept, matched by the Tatar text.
+    """
+    import re
+    path = os.path.join(ROOT, "data", "phrases-review.md")
+    old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    notes = {}
+    for ln in old.splitlines():
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) == 4 and cells[3] and cells[0] not in ("Татарский", "---"):
+            notes[cells[0]] = cells[3]
+    rows, seen = [], {}
+
+    def add(tt, ru, where):
+        tt = tt.replace("\\n", " ").replace("|", " ").strip()
+        if tt in seen:
+            if where not in rows[seen[tt]][2]:
+                rows[seen[tt]][2] += "; " + where
+            return
+        seen[tt] = len(rows)
+        rows.append([tt, ru, where, notes.get(tt, "")])
+
+    days = load_days()
+    key2date = {d["scene"].split("|")[0]: d["date"] for d in days}
+    for d in days:
+        add(d["blessing_tt"], d["blessing_ru"], f"обои {d['date']}, пожелание")
+        add(d["holiday_tt"], d["holiday_ru"], f"обои {d['date']}, праздник")
+    gsrc = open(os.path.join(ROOT, "src", "gags.py"), encoding="utf-8").read()
+    for m in re.finditer(r"^def g_(\w+)\(v\):(.*?)(?=^def |\Z)", gsrc, re.S | re.M):
+        key, body = m.group(1), m.group(2)
+        for b in re.finditer(r'bubble\([^"]*"([^"]+)"(.*?)\)\)', body):
+            tr = re.search(r'tr="([^"]*)"', b.group(2))
+            tt = b.group(1)
+            if (tr and tr.group(1)) or TATAR & set(tt):
+                add(tt, tr.group(1) if tr else "", f"реплика в сценке {key2date.get(key, key)}")
+    ssrc = open(os.path.join(ROOT, "src", "stickers.py"), encoding="utf-8").read()
+    for m in re.finditer(r'\("(\d\d)-[^"]+", "[^"]*", lambda:(.*?)(?=\n    \("\d\d-|\n\]\n)', ssrc, re.S):
+        num, body = m.group(1), m.group(2)
+        for pm in re.finditer(r'plate\("([^"]+)", [^,]+, [^,"]+(?:, "([^"]*)")?', body):
+            tt, tr = pm.group(1), pm.group(2) or ""
+            if tr or TATAR & set(tt):
+                add(tt.capitalize() if tt.isupper() else tt, tr, f"стикер {num}")
+    add("гыйнвар", "январь", "обои, шапка листка и дата")
+    add("дүшәмбе / сишәмбе / чәршәмбе / пәнҗешәмбе / җомга / шимбә / якшәмбе", "понедельник … воскресенье", "обои, день недели")
+    add("Чәй вакыты:", "Время чая:", "обои, окна чаепития по формуле teatime.sh")
+    add("Әйе / Юк", "Да / Нет", "карточки голосования эчпочмаков (стикер 12, обои 9)")
+    head = """# Татарские фразы набора — на проверку носителю
+
+Здесь все татарские слова и фразы, которые есть на картинках: пожелания и праздники на январских листках, реплики в сценках и подписи шестнадцати стикеров. Файл собирается командой `python3 build.py phrases` из `days-2027-01.tsv`, `src/gags.py` и `src/stickers.py`; замечания в последней колонке при пересборке сохраняются. Исправленная фраза попадает в картинки после пересборки обоев или стикеров.
+
+Источники словаря: глоссарий проекта (`tatarnetes/docs/terminology.tt.md`: кузак, төен, сер, капка, тамга), `tatarnetes/data/foods.tt` (өчпочмак, чәкчәк, бәлеш, катык, кыстыбый), `lib/catalog.sh` (Чәй вакыты, туганкай) и `CONCEPT.md`. Остальное — общеупотребительная лексика и формула пожелания «…ың/ең … булсын!». Сомнительные места отмечены в последней колонке.
+
+Дата на листке выводится в трёх письменностях по правилам `tatarnetes/lib/alif.sh` (порт в `src/alif.py` даёт тот же результат). Латиница там ближе к Заманәлифу (например, «gıynwar», «comga»), чем к Яңалифу 1927 года; если нужен именно Яңалиф, правила стоит поправить в самом `alif.sh`, чтобы командная строка и картинки совпадали.
+
+| Татарский | По-русски | Где | Что проверить |
+|---|---|---|---|
+"""
+    body = "".join(f"| {a} | {b} | {c} | {d} |\n" for a, b, c, d in rows)
+    tail = "\nКириллица — единственный источник: латиница и арабица на листке генерируются автоматически и отдельно не правятся.\n"
+    write(path, head + body + tail)
+    print(f"  phrases-review.md: {len(rows)} phrases")
+
+
 def main(argv):
-    parts = argv[:1] or ["characters", "stickers", "january"]
+    parts = argv[:1] or ["characters", "stickers", "january", "phrases"]
     if parts[0] == "january" and len(argv) > 1:
         january({int(x) for x in argv[1:]})
         return
     for p in parts:
-        {"characters": characters, "stickers": stickers, "january": january}[p]()
+        {"characters": characters, "stickers": stickers, "january": january, "phrases": phrases}[p]()
 
 
 if __name__ == "__main__":

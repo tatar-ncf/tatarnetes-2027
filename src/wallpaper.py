@@ -217,7 +217,7 @@ def photobomb(mode, W, H, s, pad_box=None):
         # the khushpu neighbour leans out from behind the calendar sheet
         x, y, w, h = pad_box
         woman = C.chuvash("grin", "peek", tongue=True)
-        return f'<g transform="translate({x+w+40*s},{y+h*0.3}) rotate(-25) scale({s}) translate(-200,-120)">{woman}</g>'
+        return f'<g transform="translate({x+w+70*s},{y+h*(0.22 if W > H else 0.8)}) rotate(24) scale({s}) translate(-200,-120)">{woman}</g>'
     return ""
 
 
@@ -310,7 +310,7 @@ def sheet(day, fmt):
         pw, px, py = 900, 130, 170
         p_svg, p_h = pad(px, py, pw, day, d, card, False if card else "plain", num=0.5, extra="tea")
         if pb == "sheet":
-            body.append(photobomb("sheet", W, H, 1.3, (px, py, pw, p_h)))
+            body.append(photobomb("sheet", W, H, 2.0, (px, py, pw, p_h)))
         body.append(p_svg)
         if card:
             t, yb = wordart(2420, 70, day["blessing_tt"], 230, 2500, day["blessing_ru"])
@@ -333,11 +333,11 @@ def sheet(day, fmt):
         pw, px, py = 640, 70, 960
         p_svg, p_h = pad(px, py, pw, day, d, card, False, num=0.42)
         if pb == "sheet":
-            body.append(photobomb("sheet", W, H, 0.8, (px, py, pw, p_h)))
+            body.append(photobomb("sheet", W, H, 1.3, (px, py, pw, p_h)))
         body.append(p_svg)
         if card:
             t, yb = wordart(W / 2, py + p_h + 10, day["blessing_tt"], 130, 1180, day["blessing_ru"])
-            body.append(pets((1010, py + p_h - 20, 0.42)))
+            body.append(pets((990, py + p_h * 0.75, 0.55)))
             body.append(t)
         else:
             bl, bs = fit(day["blessing_tt"], 500, 62, 3, k=0.52)
