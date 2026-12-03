@@ -1,0 +1,10 @@
+Telegram's own built-in palettes used as theme bases, retrieved 2026-12-02
+by tools/fetch_telegram_bases.py (see the pinned commits there).
+
+colors.palette         desktop-app/lib_ui ui/colors.palette (Telegram Desktop default, Classic)
+night.tdesktop-colors  telegramdesktop/tdesktop Telegram/Resources/night.tdesktop-theme, colors.tdesktop-theme member
+night.attheme          DrKLO/Telegram TMessagesProj/src/main/assets/night.attheme
+classic.attheme        DrKLO/Telegram ThemeColors.java createDefaultColors(), hex literals only
+android-keys.txt       DrKLO/Telegram ThemeColors.java colorKeysMap names
+
+These files come from GPL-licensed Telegram clients and keep their licences.
